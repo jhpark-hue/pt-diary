@@ -1,0 +1,31 @@
+export default {
+  all: "All",
+  calendar: {
+    selectStart: "Select a start date",
+    selectEnd: "Select an end date",
+    monthTitle: "%{month}/%{year}",
+    days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    viewAll: "View all",
+    apply: "Apply",
+  },
+  delete: {
+    title: "Delete",
+    message: "Delete this lesson log?",
+    cancel: "Close",
+    confirm: "Delete",
+  },
+  aiSectionTitle: "AI Recommended Trainers",
+  aiEntryTitle: "Connect with a Trainer",
+  aiEntrySub: "We'll recommend the perfect trainer for you.",
+  logSectionTitle: "PT Lesson Log",
+  emptyFiltered: "No lesson logs in this period",
+  empty: "No lesson logs yet\nTap the + button to add your first lesson",
+  recordAction: "+ Record a lesson log",
+  card: {
+    date: "Date",
+    session: "Session",
+    sessionUnit: "Session %{count}",
+    totalVolume: "Total Volume",
+    extra: "%{name} +%{count}",
+  },
+};

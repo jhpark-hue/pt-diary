@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2T 관리자 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1B2A4A;
+      --primary-light: #2a3f6e;
+      --primary-dark: #111d35;
+      --accent: #FF6B35;
+      --accent-hover: #e55a28;
+      --bg: #f5f7fa;
+      --white: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --sidebar-width: 240px;
+      --header-height: 60px;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    }
+
+    .login-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-logo h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .login-logo p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover { background: var(--accent-hover); }
+    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .app-layout {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title {
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .admin-name {
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.12);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .app-sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 16px 0;
+      z-index: 90;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 24px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      color: var(--primary);
+      background: rgba(27,42,74,0.04);
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: rgba(255,107,53,0.06);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .app-content {
+      margin-left: var(--sidebar-width);
+      margin-top: var(--header-height);
+      padding: 28px;
+      min-height: calc(100vh - var(--header-height));
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-card .stat-icon {
+      float: right;
+      font-size: 24px;
+      opacity: 0.3;
+      margin-top: -4px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-body { padding: 20px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .new-users-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .new-user-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .new-user-card .nu-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .new-user-card .nu-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .bar-chart-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .bar-chart-label {
+      width: 60px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .bar-chart-bar {
+      flex: 1;
+      height: 24px;
+      background: var(--bg);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-chart-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+      min-width: 30px;
+    }
+
+    .bar-chart-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      width: 50px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(0,0,0,0.015); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-general { background: #e5e7eb; color: #374151; }
+    .badge-bronze { background: #fde68a; color: #92400e; }
+    .badge-silver { background: #e0e7ff; color: #3730a3; }
+    .badge-gold { background: #fef3c7; color: #b45309; }
+    .badge-vip { background: #fce7f3; color: #be185d; }
+    .badge-active { background: #d1fae5; color: #065f46; }
+    .badge-inactive { background: #fee2e2; color: #991b1b; }
+    .badge-suspended { background: #fef3c7; color: #92400e; }
+    .badge-approved { background: #d1fae5; color: #065f46; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: var(--white);
+      transition: border-color 0.2s;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      border-color: var(--accent);
+    }
+
+    .toolbar input { min-width: 250px; }
+
+    .inline-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      background: var(--white);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .inline-select:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-info { background: var(--info); color: white; }
+    .btn-sm { padding: 5px 12px; font-size: 11px; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .pagination button {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--white);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pagination button.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    .pagination-info {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 14px;
+      width: 90%;
+      max-width: 720px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--white);
+      border-radius: 14px 14px 0 0;
+      z-index: 1;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .modal-close:hover { background: var(--bg); }
+
+    .modal-body { padding: 24px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .detail-item label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-item .detail-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .loading-spinner {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .loading-spinner::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      text-align: center;
+      padding: 40px;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .text-chart {
+      font-family: 'Inter', monospace;
+    }
+
+    .text-chart-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .text-chart-date {
+      width: 80px;
+      text-align: right;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .text-chart-bar-container {
+      flex: 1;
+      height: 18px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .text-chart-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .text-chart-val {
+      width: 36px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .clickable { cursor: pointer; }
+    .clickable:hover td { background: rgba(255,107,53,0.04); }
+
+    @media (max-width: 900px) {
+      .app-sidebar { display: none; }
+      .app-content { margin-left: 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .app-content { padding: 16px 12px; }
+      .page-title { font-size: 19px; margin-bottom: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-card .stat-value { font-size: 22px; }
+      .new-users-grid { grid-template-columns: 1fr; }
+      .toolbar { gap: 8px; }
+      .toolbar input,
+      .toolbar select { min-width: 0; width: 100%; flex: 1 1 100%; }
+      .toolbar input { min-width: 0; }
+      .toolbar .btn { flex: 1 1 auto; }
+      .toolbar select[style*="margin-left"] { margin-left: 0 !important; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .card-body { padding: 14px; }
+      .modal { width: 94%; max-height: 90vh; }
+      .modal-body { padding: 16px; }
+      .bar-chart-label { width: 52px; font-size: 12px; }
+      .bar-chart-count { width: auto; min-width: 44px; font-size: 12px; }
+      .text-chart-date { width: 56px; }
+      .text-chart-val { width: auto; min-width: 40px; }
+      table { font-size: 12px; }
+      th, td { padding: 8px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>A2T Fitness Diary</h1>
+      <p>관리자 로그인</p>
+    </div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="form-group">
+        <label>이메일</label>
+        <input type="email" id="loginEmail" placeholder="admin@example.invalid" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="loginPassword" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="login-btn" id="loginBtn">로그인</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </div>
+</div>
+
+<div id="appLayout" class="app-layout">
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-title">A2T 관리자 대시보드</span>
+      <span class="header-badge">Admin</span>
+    </div>
+    <div class="header-right">
+      <span class="admin-name" id="adminName"></span>
+      <button class="logout-btn" onclick="handleLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <nav class="app-sidebar">
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">&#x1f4ca;</span> 대시보드
+    </a>
+    <a class="nav-item" data-page="members" onclick="navigate('members')">
+      <span class="nav-icon">&#x1f465;</span> 회원 관리
+    </a>
+    <a class="nav-item" data-page="memberships" onclick="navigate('memberships')">
+      <span class="nav-icon">&#x1f3ab;</span> 회원권 관리
+    </a>
+    <a class="nav-item" data-page="attendance" onclick="navigate('attendance')">
+      <span class="nav-icon">&#x2705;</span> 출석 관리
+    </a>
+    <a class="nav-item" data-page="trainers" onclick="navigate('trainers')">
+      <span class="nav-icon">&#x1f3cb;</span> 트레이너 관리
+    </a>
+    <a class="nav-item" data-page="revenue" onclick="navigate('revenue')">
+      <span class="nav-icon">&#x1f4b0;</span> 매출 관리
+    </a>
+    <a class="nav-item" data-page="analytics" onclick="navigate('analytics')">
+      <span class="nav-icon">&#x1f4c8;</span> 데이터 분석
+    </a>
+  </nav>
+
+  <main class="app-content">
+    <div id="page-dashboard" class="page active">
+      <h2 class="page-title">대시보드</h2>
+      <div id="dashboardContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-members" class="page">
+      <h2 class="page-title">회원 관리</h2>
+      <div class="toolbar">
+        <input type="text" id="memberSearch" placeholder="이름 또는 이메일로 검색..." oninput="debouncedLoadMembers()">
+        <select id="memberTierFilter" onchange="loadMembers(1)">
+          <option value="">전체 등급</option>
+          <option value="general">일반</option>
+          <option value="bronze">브론즈</option>
+          <option value="silver">실버</option>
+          <option value="gold">골드</option>
+          <option value="vip">VIP</option>
+        </select>
+        <select id="memberStatusFilter" onchange="loadMembers(1)">
+          <option value="">전체 상태</option>
+          <option value="active">활성</option>
+          <option value="inactive">비활성</option>
+          <option value="suspended">정지</option>
+        </select>
+      </div>
+      <div id="membersContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-trainers" class="page">
+      <h2 class="page-title">트레이너 관리</h2>
+      <div class="toolbar">
+        <button class="btn btn-info" onclick="showTrainerTab('list')" id="trTabList" style="background:var(--accent)">트레이너 목록</button>
+        <button class="btn btn-outline" onclick="showTrainerTab('performance')" id="trTabPerformance">성과 현황</button>
+        <select id="trainerApprovedFilter" onchange="loadTrainers(1)" style="margin-left:auto">
+          <option value="">전체</option>
+          <option value="true">승인됨</option>
+          <option value="false">대기중</option>
+        </select>
+      </div>
+      <div id="trainersContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-memberships" class="page">
+      <h2 class="page-title">회원권 관리</h2>
+      <div class="toolbar">
+        <input type="text" id="membershipSearch" placeholder="회원 이름 또는 이메일로 검색..." oninput="debouncedLoadMemberships()">
+        <select id="membershipFilter" onchange="loadMemberships(1)">
+          <option value="">전체</option>
+          <option value="active">활성</option>
+          <option value="expiring">만료 임박 (30일 이내)</option>
+          <option value="expired">만료됨</option>
+        </select>
+        <button class="btn btn-info" onclick="openMembershipModal()" style="background:var(--accent)">+ 회원권 등록</button>
+      </div>
+      <div id="membershipsContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-attendance" class="page">
+      <h2 class="page-title">출석 관리</h2>
+      <div class="toolbar">
+        <button class="btn btn-info" onclick="openAttendanceModal()" style="background:var(--accent)">+ 체크인 등록</button>
+      </div>
+      <div id="attendanceContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-revenue" class="page">
+      <h2 class="page-title">매출 관리</h2>
+      <div class="toolbar">
+        <button class="btn btn-info" onclick="showRevenueTab('overview')" id="revTabOverview" style="background:var(--accent)">매출 개요</button>
+        <button class="btn btn-outline" onclick="showRevenueTab('memberPayments')" id="revTabMemberPayments">유료회원 매출</button>
+        <button class="btn btn-outline" onclick="showRevenueTab('trainerRevenues')" id="revTabTrainerRevenues">트레이너 매출</button>
+      </div>
+      <div id="revenueContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+
+    <div id="page-analytics" class="page">
+      <h2 class="page-title">데이터 분석</h2>
+      <div id="analyticsContent"><div class="loading-spinner">데이터를 불러오는 중...</div></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>회원 상세 정보</h3>
+      <button class="modal-close" onclick="closeMemberModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="memberModalBody">
+      <div class="loading-spinner">데이터를 불러오는 중...</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="trainerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>트레이너 상세 정보</h3>
+      <button class="modal-close" onclick="closeTrainerModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="trainerModalBody">
+      <div class="loading-spinner">데이터를 불러오는 중...</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addPaymentModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>회원 결제 등록</h3>
+      <button class="modal-close" onclick="closeAddPaymentModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>회원 선택</label>
+        <select id="paymentUserId" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="">회원을 선택하세요</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>결제 유형</label>
+        <select id="paymentType" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="pt_subscription">PT 수강료</option>
+          <option value="membership">헬스장 회원권</option>
+          <option value="event">이벤트/클래스</option>
+          <option value="etc">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>금액 (원)</label>
+        <input type="number" id="paymentAmount" placeholder="300000" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>결제일</label>
+        <input type="date" id="paymentDate" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>설명</label>
+        <input type="text" id="paymentDescription" placeholder="PT 10회 등록" style="width:100%">
+      </div>
+      <button class="login-btn" onclick="submitMemberPayment()" style="margin-top:8px">등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addTrainerRevenueModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>트레이너 매출 등록</h3>
+      <button class="modal-close" onclick="closeAddTrainerRevenueModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>트레이너 선택</label>
+        <select id="revenueTrainerId" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="">트레이너를 선택하세요</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>카테고리</label>
+        <select id="revenueCategory" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="pt_lesson">PT 레슨</option>
+          <option value="group_class">그룹 수업</option>
+          <option value="online_coaching">온라인 코칭</option>
+          <option value="etc">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>금액 (원)</label>
+        <input type="number" id="revenueAmount" placeholder="500000" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>날짜</label>
+        <input type="date" id="revenueDate" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>회원명</label>
+        <input type="text" id="revenueMemberName" placeholder="홍길동" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>설명</label>
+        <input type="text" id="revenueDescription" placeholder="PT 1회 수업료" style="width:100%">
+      </div>
+      <button class="login-btn" onclick="submitTrainerRevenue()" style="margin-top:8px">등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="membershipModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3 id="membershipModalTitle">회원권 등록</h3>
+      <button class="modal-close" onclick="closeMembershipModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="membershipId">
+      <div class="form-group" id="membershipUserGroup">
+        <label>회원 선택</label>
+        <select id="membershipUserId" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="">회원을 선택하세요</option>
+        </select>
+      </div>
+      <div class="detail-grid" style="margin-bottom:0">
+        <div class="form-group">
+          <label>플랜명</label>
+          <input type="text" id="membershipPlanName" placeholder="3개월 회원권" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>가격 (원)</label>
+          <input type="number" id="membershipPrice" placeholder="300000" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>시작일</label>
+          <input type="date" id="membershipStartDate" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>종료일</label>
+          <input type="date" id="membershipEndDate" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>총 PT 횟수</label>
+          <input type="number" id="membershipPtTotal" placeholder="0" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>사용 PT 횟수</label>
+          <input type="number" id="membershipPtUsed" placeholder="0" style="width:100%">
+        </div>
+        <div class="form-group">
+          <label>상태</label>
+          <select id="membershipStatus" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+            <option value="active">활성</option>
+            <option value="expired">만료</option>
+            <option value="paused">일시정지</option>
+            <option value="cancelled">취소</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>메모</label>
+        <input type="text" id="membershipMemo" placeholder="비고" style="width:100%">
+      </div>
+      <button class="login-btn" onclick="submitMembership()" style="margin-top:8px">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="attendanceModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h3>체크인 등록</h3>
+      <button class="modal-close" onclick="closeAttendanceModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>회원 선택</label>
+        <select id="attendanceUserId" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="">회원을 선택하세요</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>방문일</label>
+        <input type="date" id="attendanceDate" style="width:100%">
+      </div>
+      <div class="form-group">
+        <label>출처</label>
+        <select id="attendanceSource" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px">
+          <option value="manual">수동 등록</option>
+          <option value="kiosk">키오스크</option>
+          <option value="app">앱</option>
+        </select>
+      </div>
+      <button class="login-btn" onclick="submitAttendance()" style="margin-top:8px">등록</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIER_LABELS = { general: '일반', bronze: '브론즈', silver: '실버', gold: '골드', vip: 'VIP' };
+const STATUS_LABELS = { active: '활성', inactive: '비활성', suspended: '정지' };
+const TIER_COLORS = { general: '#9ca3af', bronze: '#d97706', silver: '#6366f1', gold: '#f59e0b', vip: '#ec4899' };
+
+let currentMembersPage = 1;
+let currentTrainersPage = 1;
+let debounceTimer = null;
+
+function getToken() { return localStorage.getItem('admin_token'); }
+function setToken(token) { localStorage.setItem('admin_token', token); }
+function removeToken() { localStorage.removeItem('admin_token'); localStorage.removeItem('admin_info'); }
+
+async function apiFetch(url, options = {}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    removeToken();
+    showLogin();
+    throw new Error('인증이 만료되었습니다.');
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || '요청 실패');
+  }
+  return res.json();
+}
+
+function formatNumber(n) {
+  return (n || 0).toLocaleString();
+}
+
+function formatDate(d) {
+  if (!d) return '-';
+  const date = new Date(typeof d === 'number' ? d : d);
+  if (isNaN(date.getTime())) return '-';
+  return date.getFullYear() + '.' + String(date.getMonth()+1).padStart(2,'0') + '.' + String(date.getDate()).padStart(2,'0');
+}
+
+function formatDateShort(d) {
+  if (!d) return '-';
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return '-';
+  return (date.getMonth()+1) + '/' + date.getDate();
+}
+
+function tierBadge(tier) {
+  const t = tier || 'general';
+  return '<span class="badge badge-' + t + '">' + (TIER_LABELS[t] || t) + '</span>';
+}
+
+function statusBadge(status) {
+  const s = status || 'active';
+  return '<span class="badge badge-' + s + '">' + (STATUS_LABELS[s] || s) + '</span>';
+}
+
+function showLogin() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appLayout').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appLayout').style.display = 'block';
+  const info = JSON.parse(localStorage.getItem('admin_info') || '{}');
+  document.getElementById('adminName').textContent = (info.name || '관리자') + '님';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const btn = document.getElementById('loginBtn');
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  btn.disabled = true;
+  btn.textContent = '로그인 중...';
+  try {
+    const data = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    }).then(r => r.json());
+    if (data.token) {
+      setToken(data.token);
+      localStorage.setItem('admin_info', JSON.stringify(data.admin));
+      showApp();
+      navigate('dashboard');
+    } else {
+      errEl.textContent = data.message || '로그인 실패';
+    }
+  } catch (err) {
+    errEl.textContent = '서버 연결 실패';
+  }
+  btn.disabled = false;
+  btn.textContent = '로그인';
+  return false;
+}
+
+function handleLogout() {
+  removeToken();
+  showLogin();
+}
+
+function navigate(page) {
+  window.location.hash = page;
+}
+
+let currentRevenueTab = 'overview';
+let currentMemberPaymentsPage = 1;
+let currentTrainerRevenuesPage = 1;
+
+function handleRoute() {
+  const hash = (window.location.hash || '#dashboard').replace('#', '');
+  const pages = ['dashboard', 'members', 'memberships', 'attendance', 'trainers', 'revenue', 'analytics'];
+  const page = pages.includes(hash) ? hash : 'dashboard';
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+
+  const navEl = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (navEl) navEl.classList.add('active');
+
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'members') loadMembers(1);
+  else if (page === 'memberships') loadMemberships(1);
+  else if (page === 'attendance') loadAttendance();
+  else if (page === 'trainers') { currentTrainerTab === 'performance' ? loadTrainerPerformance() : loadTrainers(1); }
+  else if (page === 'revenue') loadRevenueTab(currentRevenueTab);
+  else if (page === 'analytics') loadAnalytics();
+}
+
+async function loadDashboard() {
+  const container = document.getElementById('dashboardContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/dashboard');
+    let html = '';
+
+    html += '<div class="stats-grid">';
+    html += statCard('총 회원수', data.totalUsers, '&#x1f465;');
+    html += statCard('승인된 트레이너', data.totalTrainers, '&#x2705;');
+    html += statCard('대기중 트레이너', data.pendingTrainers, '&#x23f3;');
+    html += statCard('운동 기록', data.totalWorkoutRecords, '&#x1f4dd;');
+    html += statCard('AI 분석', data.totalAnalysis, '&#x1f916;');
+    html += statCard('활성 이벤트', data.totalActiveEvents, '&#x1f389;');
+    html += '</div>';
+
+    if (data.pendingTrainers > 0 && data.pendingTrainersList && data.pendingTrainersList.length > 0) {
+      html += '<div class="card" style="border-left:4px solid var(--warning);margin-bottom:20px">';
+      html += '<div class="card-header" style="color:var(--warning)">&#x26a0;&#xfe0f; 승인 대기중인 트레이너 (' + data.pendingTrainers + '명)</div>';
+      html += '<div class="card-body"><table><thead><tr><th>이름</th><th>이메일</th><th>전화번호</th><th>전문분야</th><th>가입일</th><th>액션</th></tr></thead><tbody>';
+      data.pendingTrainersList.forEach(function(t) {
+        var specs = Array.isArray(t.specialties) ? t.specialties.join(', ') : (t.specialties || '-');
+        html += '<tr>';
+        html += '<td style="font-weight:600">' + (t.name || '-') + '</td>';
+        html += '<td>' + (t.email || '-') + '</td>';
+        html += '<td>' + (t.phone || '-') + '</td>';
+        html += '<td style="font-size:12px">' + specs + '</td>';
+        html += '<td>' + formatDate(t.created_at) + '</td>';
+        html += '<td><button class="btn btn-success btn-sm" onclick="approveTrainerFromDashboard(\'' + t.id + '\')">승인</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    html += '<div id="crmStatsSection"><div class="loading-spinner">CRM 통계를 불러오는 중...</div></div>';
+
+    var ai = data.aiUsage || {};
+    html += '<div class="card" style="margin-bottom:20px;border-left:4px solid var(--info)">';
+    html += '<div class="card-header" style="color:var(--info)">&#x1f4a1; OpenAI API 사용 현황</div>';
+    html += '<div class="card-body">';
+    html += '<div class="stats-grid" style="margin-bottom:16px">';
+    html += statCard('총 API 호출', ai.totalCalls || 0, '&#x1f4e1;');
+    html += statCard('총 비용 (USD)', '$' + (ai.totalCost || 0).toFixed(4), '&#x1f4b5;');
+    html += statCard('오늘 호출', ai.todayCalls || 0, '&#x1f4c5;');
+    html += statCard('오늘 비용 (USD)', '$' + (ai.todayCost || 0).toFixed(4), '&#x1f4b2;');
+    html += '</div>';
+    if (ai.byEndpoint && ai.byEndpoint.length > 0) {
+      html += '<table><thead><tr><th>엔드포인트</th><th>호출수</th><th>토큰 사용량</th><th>비용 (USD)</th></tr></thead><tbody>';
+      ai.byEndpoint.forEach(function(e) {
+        html += '<tr>';
+        html += '<td style="font-weight:500">' + e.endpoint + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(e.cnt)) + '</td>';
+        html += '<td style="text-align:right">' + formatNumber(parseInt(e.total_tokens)) + '</td>';
+        html += '<td style="text-align:right;font-weight:600;color:var(--info)">$' + parseFloat(e.total_cost).toFixed(4) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">아직 AI API 사용 기록이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="new-users-grid">';
+    html += '<div class="new-user-card"><div class="nu-label">오늘 신규</div><div class="nu-value">' + formatNumber(data.newUsersToday) + '</div></div>';
+    html += '<div class="new-user-card"><div class="nu-label">이번주 신규</div><div class="nu-value">' + formatNumber(data.newUsersWeek) + '</div></div>';
+    html += '<div class="new-user-card"><div class="nu-label">이번달 신규</div><div class="nu-value">' + formatNumber(data.newUsersMonth) + '</div></div>';
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">등급별 회원 분포</div><div class="card-body">';
+    const maxTier = Math.max(...(data.tierDistribution || []).map(t => parseInt(t.cnt) || 0), 1);
+    (data.tierDistribution || []).forEach(t => {
+      const pct = Math.round((parseInt(t.cnt) / maxTier) * 100);
+      const tier = t.tier || 'general';
+      const color = TIER_COLORS[tier] || '#9ca3af';
+      html += '<div class="bar-chart-item">';
+      html += '<div class="bar-chart-label">' + (TIER_LABELS[tier] || tier) + '</div>';
+      html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:' + color + '">' + '</div></div>';
+      html += '<div class="bar-chart-count">' + formatNumber(parseInt(t.cnt)) + '</div>';
+      html += '</div>';
+    });
+    if (!data.tierDistribution || data.tierDistribution.length === 0) html += '<div class="empty-msg">데이터가 없습니다</div>';
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">운동 기록 유형</div><div class="card-body">';
+    const maxWt = Math.max(...(data.workoutByType || []).map(w => parseInt(w.cnt) || 0), 1);
+    (data.workoutByType || []).forEach(w => {
+      const pct = Math.round((parseInt(w.cnt) / maxWt) * 100);
+      html += '<div class="bar-chart-item">';
+      html += '<div class="bar-chart-label">' + (w.record_type || '-') + '</div>';
+      html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--info)">' + '</div></div>';
+      html += '<div class="bar-chart-count">' + formatNumber(parseInt(w.cnt)) + '</div>';
+      html += '</div>';
+    });
+    if (!data.workoutByType || data.workoutByType.length === 0) html += '<div class="empty-msg">데이터가 없습니다</div>';
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">최근 가입 회원</div><div class="card-body">';
+    if (data.recentUsers && data.recentUsers.length > 0) {
+      html += '<table><thead><tr><th>이름</th><th>이메일</th><th>등급</th><th>상태</th><th>가입일</th></tr></thead><tbody>';
+      data.recentUsers.forEach(u => {
+        html += '<tr><td>' + (u.name || '-') + '</td><td>' + (u.email || '-') + '</td><td>' + tierBadge(u.tier) + '</td><td>' + statusBadge(u.status) + '</td><td>' + formatDate(u.created_at) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">최근 가입 회원이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    container.innerHTML = html;
+    loadCrmStats();
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function loadCrmStats() {
+  const section = document.getElementById('crmStatsSection');
+  if (!section) return;
+  try {
+    const data = await apiFetch('/api/admin/crm/stats');
+    let html = '';
+
+    html += '<div class="stats-grid" style="margin-bottom:20px">';
+    html += statCard('이번달 신규 회원', data.newMembersThisMonth, '&#x1f195;');
+    html += statCard('활성 회원권', data.activeMembershipsCount, '&#x1f3ab;');
+    html += statCard('만료 임박 (30일)', data.expiringCount, '&#x23f0;');
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">월별 신규 회원 (최근 6개월)</div><div class="card-body text-chart">';
+    if (data.newMembersMonthly && data.newMembersMonthly.length > 0) {
+      const maxNM = Math.max(...data.newMembersMonthly.map(r => parseInt(r.cnt) || 0), 1);
+      data.newMembersMonthly.forEach(r => {
+        const pct = Math.round((parseInt(r.cnt) / maxNM) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + r.month + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="text-chart-val">' + parseInt(r.cnt) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">출석 추이 (최근 14일)</div><div class="card-body text-chart">';
+    if (data.attendanceTrend && data.attendanceTrend.length > 0) {
+      const maxAT = Math.max(...data.attendanceTrend.map(r => parseInt(r.cnt) || 0), 1);
+      data.attendanceTrend.forEach(r => {
+        const pct = Math.round((parseInt(r.cnt) / maxAT) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + formatDateShort(r.visit_date) + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:var(--success)"></div></div>';
+        html += '<div class="text-chart-val">' + parseInt(r.cnt) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">출석 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">월별 매출 추이 (최근 6개월, 회원+트레이너)</div><div class="card-body text-chart">';
+    if (data.revenueTrend && data.revenueTrend.length > 0) {
+      const maxRT = Math.max(...data.revenueTrend.map(r => parseInt(r.total) || 0), 1);
+      data.revenueTrend.forEach(r => {
+        const pct = Math.round((parseInt(r.total) / maxRT) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + r.month + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:var(--accent)"></div></div>';
+        html += '<div class="text-chart-val" style="width:100px">' + formatAmount(parseInt(r.total)) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">매출 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    section.innerHTML = html;
+  } catch (err) {
+    section.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function statCard(label, value, icon) {
+  return '<div class="stat-card"><span class="stat-icon">' + icon + '</span><div class="stat-label">' + label + '</div><div class="stat-value">' + formatNumber(value) + '</div></div>';
+}
+
+function debouncedLoadMembers() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => loadMembers(1), 300);
+}
+
+async function loadMembers(page) {
+  currentMembersPage = page || 1;
+  const container = document.getElementById('membersContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  const search = document.getElementById('memberSearch').value;
+  const tier = document.getElementById('memberTierFilter').value;
+  const status = document.getElementById('memberStatusFilter').value;
+  const params = new URLSearchParams({ page: currentMembersPage, limit: 15, search, tier, status });
+  try {
+    const data = await apiFetch('/api/admin/members?' + params);
+    let html = '';
+    if (data.members && data.members.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>이름</th><th>이메일</th><th>등급</th><th>상태</th><th>가입일</th><th>운동기록수</th><th>AI분석수</th><th>액션</th>';
+      html += '</tr></thead><tbody>';
+      data.members.forEach(m => {
+        html += '<tr>';
+        html += '<td><a href="javascript:void(0)" onclick="openMemberDetail(\'' + m.id + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + (m.name || '-') + '</a></td>';
+        html += '<td>' + (m.email || '-') + '</td>';
+        html += '<td><select class="inline-select" onchange="changeMemberTier(\'' + m.id + '\', this.value)">';
+        ['general','bronze','silver','gold','vip'].forEach(t => {
+          html += '<option value="' + t + '"' + ((m.tier || 'general') === t ? ' selected' : '') + '>' + TIER_LABELS[t] + '</option>';
+        });
+        html += '</select></td>';
+        html += '<td><select class="inline-select" onchange="changeMemberStatus(\'' + m.id + '\', this.value)">';
+        ['active','inactive','suspended'].forEach(s => {
+          html += '<option value="' + s + '"' + ((m.status || 'active') === s ? ' selected' : '') + '>' + STATUS_LABELS[s] + '</option>';
+        });
+        html += '</select></td>';
+        html += '<td>' + formatDate(m.created_at) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(m.workout_count) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(m.analysis_count) || 0) + '</td>';
+        html += '<td><button class="btn btn-info btn-sm" onclick="openMemberDetail(\'' + m.id + '\')">상세</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+
+      html += renderPagination(data.page, data.totalPages, data.total, 'loadMembers');
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">회원 데이터가 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function changeMemberTier(id, tier) {
+  try {
+    await apiFetch('/api/admin/members/' + id + '/tier', { method: 'PUT', body: JSON.stringify({ tier }) });
+  } catch (err) {
+    alert('등급 변경 실패: ' + err.message);
+    loadMembers(currentMembersPage);
+  }
+}
+
+async function changeMemberStatus(id, status) {
+  try {
+    await apiFetch('/api/admin/members/' + id + '/status', { method: 'PUT', body: JSON.stringify({ status }) });
+  } catch (err) {
+    alert('상태 변경 실패: ' + err.message);
+    loadMembers(currentMembersPage);
+  }
+}
+
+const PAYMENT_TYPE_LABELS = { pt_subscription: 'PT 수강료', membership: '회원권', event: '이벤트/클래스', etc: '기타' };
+const REVENUE_CATEGORY_LABELS = { pt_lesson: 'PT 레슨', group_class: '그룹 수업', online_coaching: '온라인 코칭', etc: '기타' };
+const ANALYSIS_TYPE_LABELS = { body: '체형 분석', gait: '보행 분석', posture: '자세 분석', prediction: '체형 예측' };
+const RECORD_TYPE_LABELS = { pt_lesson: 'PT 수업', personal_exercise: '개인 운동', condition_check: '컨디션 체크' };
+let currentMemberDetailId = null;
+
+function formatAmount(n) {
+  return (n || 0).toLocaleString() + '원';
+}
+
+async function openMemberDetail(id) {
+  currentMemberDetailId = id;
+  const modal = document.getElementById('memberModal');
+  const body = document.getElementById('memberModalBody');
+  modal.classList.add('show');
+  body.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const [data, workoutData, analysisData, paymentData, membershipData, attendanceData] = await Promise.all([
+      apiFetch('/api/admin/members/' + id),
+      apiFetch('/api/admin/members/' + id + '/workouts?limit=50'),
+      apiFetch('/api/admin/members/' + id + '/analyses'),
+      apiFetch('/api/admin/members/' + id + '/payments'),
+      apiFetch('/api/admin/members/' + id + '/memberships'),
+      apiFetch('/api/admin/members/' + id + '/attendance'),
+    ]);
+    const m = data.member;
+    let html = '<div class="detail-grid">';
+    html += detailItem('이름', m.name || '-');
+    html += detailItem('이메일', m.email || '-');
+    html += detailItem('등급', TIER_LABELS[m.tier || 'general'] || m.tier);
+    html += detailItem('상태', STATUS_LABELS[m.status || 'active'] || m.status);
+    html += detailItem('가입일', formatDate(m.created_at));
+    html += detailItem('인스타그램', m.instagram_handle || '-');
+    html += detailItem('운동 기록 수', formatNumber(parseInt(m.workout_count) || 0));
+    html += detailItem('AI 분석 수', formatNumber(parseInt(m.analysis_count) || 0));
+    html += '</div>';
+
+    html += '<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">';
+    html += '<button class="btn btn-info btn-sm memberDetailTab" data-tab="workouts" onclick="showMemberTab(\'workouts\')" style="background:var(--accent)">운동 기록</button>';
+    html += '<button class="btn btn-outline btn-sm memberDetailTab" data-tab="analyses" onclick="showMemberTab(\'analyses\')">체형 분석</button>';
+    html += '<button class="btn btn-outline btn-sm memberDetailTab" data-tab="bodyTrend" onclick="showMemberTab(\'bodyTrend\');loadBodyTrend(\'' + m.id + '\')">체형 변화 추이</button>';
+    html += '<button class="btn btn-outline btn-sm memberDetailTab" data-tab="payments" onclick="showMemberTab(\'payments\')">결제 내역</button>';
+    html += '<button class="btn btn-outline btn-sm memberDetailTab" data-tab="memberships" onclick="showMemberTab(\'memberships\')">회원권</button>';
+    html += '<button class="btn btn-outline btn-sm memberDetailTab" data-tab="attendance" onclick="showMemberTab(\'attendance\')">출석</button>';
+    html += '</div>';
+
+    html += '<div id="memberTabWorkouts" class="memberTabContent">';
+    html += '<div class="card"><div class="card-header">운동 기록 상세</div><div class="card-body">';
+    if (workoutData.workouts && workoutData.workouts.length > 0) {
+      html += '<table><thead><tr><th>유형</th><th>날짜</th><th>상세 내용</th></tr></thead><tbody>';
+      workoutData.workouts.forEach(w => {
+        const d = typeof w.data === 'string' ? JSON.parse(w.data) : (w.data || {});
+        let detail = '';
+        if (w.record_type === 'pt_lesson') {
+          detail = (d.exercises || []).map(e => e.name || e.exerciseName || '').filter(Boolean).join(', ') || (d.notes || '-');
+        } else if (w.record_type === 'personal_exercise') {
+          detail = (d.exercises || []).map(e => e.name || e.exerciseName || '').filter(Boolean).join(', ') || (d.type || d.notes || '-');
+        } else if (w.record_type === 'condition_check') {
+          const parts = [];
+          if (d.mood) parts.push('기분: ' + d.mood);
+          if (d.fatigue) parts.push('피로: ' + d.fatigue);
+          if (d.sleep) parts.push('수면: ' + d.sleep);
+          if (d.weight) parts.push('체중: ' + d.weight + 'kg');
+          detail = parts.join(', ') || '-';
+        } else {
+          detail = d.notes || d.description || '-';
+        }
+        if (detail.length > 80) detail = detail.substring(0, 80) + '...';
+        const dateVal = w.created_at ? (typeof w.created_at === 'number' ? new Date(w.created_at) : new Date(w.created_at)) : null;
+        html += '<tr><td><span class="badge badge-active">' + (RECORD_TYPE_LABELS[w.record_type] || w.record_type) + '</span></td>';
+        html += '<td>' + formatDate(dateVal) + '</td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + detail + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      if (workoutData.total > 50) html += '<div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">최근 50건 표시 (총 ' + workoutData.total + '건)</div>';
+    } else {
+      html += '<div class="empty-msg">운동 기록이 없습니다</div>';
+    }
+    html += '</div></div></div>';
+
+    html += '<div id="memberTabAnalyses" class="memberTabContent" style="display:none">';
+    html += '<div class="card"><div class="card-header">체형 분석 기록</div><div class="card-body">';
+    if (analysisData.analyses && analysisData.analyses.length > 0) {
+      analysisData.analyses.forEach(a => {
+        html += '<div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+        html += '<span class="badge badge-gold">' + (ANALYSIS_TYPE_LABELS[a.analysis_type] || a.analysis_type) + '</span>';
+        html += '<span style="font-size:12px;color:var(--text-secondary)">' + formatDate(a.analyzed_at) + '</span>';
+        html += '</div>';
+        const qual = typeof a.qualitative_data === 'string' ? JSON.parse(a.qualitative_data) : (a.qualitative_data || {});
+        const quant = typeof a.quantitative_data === 'string' ? JSON.parse(a.quantitative_data) : (a.quantitative_data || {});
+        if (qual.bodyType) html += '<div style="font-size:13px;margin-bottom:4px"><strong>체형:</strong> ' + qual.bodyType + '</div>';
+        if (qual.summary) html += '<div style="font-size:13px;margin-bottom:4px"><strong>요약:</strong> ' + qual.summary + '</div>';
+        if (qual.gaitType) html += '<div style="font-size:13px;margin-bottom:4px"><strong>보행 유형:</strong> ' + qual.gaitType + '</div>';
+        if (qual.postureType) html += '<div style="font-size:13px;margin-bottom:4px"><strong>자세 유형:</strong> ' + qual.postureType + '</div>';
+        if (quant.score !== undefined) html += '<div style="font-size:13px;margin-bottom:4px"><strong>점수:</strong> ' + quant.score + '</div>';
+        if (qual.recommendations) {
+          const recs = Array.isArray(qual.recommendations) ? qual.recommendations : [qual.recommendations];
+          html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:4px"><strong>추천:</strong> ' + recs.join(', ') + '</div>';
+        }
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">분석 기록이 없습니다</div>';
+    }
+    html += '</div></div></div>';
+
+    html += '<div id="memberTabBodyTrend" class="memberTabContent" style="display:none">';
+    html += '<div id="bodyTrendContent"><div class="loading-spinner">체형 변화 데이터를 불러오는 중...</div></div>';
+    html += '</div>';
+
+    html += '<div id="memberTabPayments" class="memberTabContent" style="display:none">';
+    html += '<div class="card"><div class="card-header"><span>결제 내역</span><span style="font-weight:400;font-size:13px;color:var(--accent)">총 결제: ' + formatAmount(paymentData.totalPaid) + '</span></div><div class="card-body">';
+    if (paymentData.payments && paymentData.payments.length > 0) {
+      html += '<table><thead><tr><th>유형</th><th>금액</th><th>결제일</th><th>설명</th><th>상태</th></tr></thead><tbody>';
+      paymentData.payments.forEach(p => {
+        html += '<tr>';
+        html += '<td>' + (PAYMENT_TYPE_LABELS[p.payment_type] || p.payment_type) + '</td>';
+        html += '<td style="text-align:right;font-weight:600">' + formatAmount(p.amount) + '</td>';
+        html += '<td>' + (p.payment_date || '-') + '</td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + (p.description || '-') + '</td>';
+        html += '<td>' + (p.status === 'completed' ? '<span class="badge badge-active">완료</span>' : '<span class="badge badge-pending">' + p.status + '</span>') + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">결제 내역이 없습니다</div>';
+    }
+    html += '</div></div></div>';
+
+    html += '<div id="memberTabMemberships" class="memberTabContent" style="display:none">';
+    html += '<div class="card"><div class="card-header">회원권 내역</div><div class="card-body" style="overflow-x:auto">';
+    if (membershipData.memberships && membershipData.memberships.length > 0) {
+      html += '<table><thead><tr><th>플랜</th><th>기간</th><th>PT (사용/총)</th><th>가격</th><th>상태</th><th>메모</th></tr></thead><tbody>';
+      membershipData.memberships.forEach(m => {
+        const st = m.status || 'active';
+        html += '<tr>';
+        html += '<td style="font-weight:500">' + (m.plan_name || '-') + '</td>';
+        html += '<td style="font-size:12px">' + (m.start_date || '-') + ' ~ ' + (m.end_date || '-') + '</td>';
+        html += '<td style="text-align:center">' + (parseInt(m.pt_sessions_used) || 0) + ' / ' + (parseInt(m.pt_sessions_total) || 0) + '</td>';
+        html += '<td style="text-align:right">' + formatAmount(m.price) + '</td>';
+        html += '<td><span class="badge ' + (MEMBERSHIP_STATUS_BADGE[st] || 'badge-general') + '">' + (MEMBERSHIP_STATUS_LABELS[st] || st) + '</span></td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + (m.memo || '-') + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">회원권 내역이 없습니다</div>';
+    }
+    html += '</div></div></div>';
+
+    html += '<div id="memberTabAttendance" class="memberTabContent" style="display:none">';
+    html += '<div class="card"><div class="card-header"><span>출석 내역</span><span style="font-weight:400;font-size:13px;color:var(--accent)">총 방문: ' + formatNumber(attendanceData.total) + '회</span></div><div class="card-body" style="overflow-x:auto">';
+    if (attendanceData.attendance && attendanceData.attendance.length > 0) {
+      html += '<table><thead><tr><th>방문일</th><th>체크인 시각</th><th>출처</th></tr></thead><tbody>';
+      attendanceData.attendance.forEach(a => {
+        html += '<tr>';
+        html += '<td>' + (a.visit_date || '-') + '</td>';
+        html += '<td>' + formatDateTime(a.check_in_at) + '</td>';
+        html += '<td><span class="badge badge-general">' + (ATTENDANCE_SOURCE_LABELS[a.source] || a.source) + '</span></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">출석 기록이 없습니다</div>';
+    }
+    html += '</div></div></div>';
+
+    body.innerHTML = html;
+  } catch (err) {
+    body.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function showMemberTab(tab) {
+  document.querySelectorAll('.memberTabContent').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.memberDetailTab').forEach(el => {
+    el.className = 'btn btn-outline btn-sm memberDetailTab';
+    el.style.background = '';
+  });
+  const tabEl = document.getElementById('memberTab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (tabEl) tabEl.style.display = 'block';
+  const btnEl = document.querySelector('.memberDetailTab[data-tab="' + tab + '"]');
+  if (btnEl) {
+    btnEl.className = 'btn btn-info btn-sm memberDetailTab';
+    btnEl.style.background = 'var(--accent)';
+  }
+}
+
+function closeMemberModal() {
+  document.getElementById('memberModal').classList.remove('show');
+}
+
+async function loadBodyTrend(userId) {
+  var container = document.getElementById('bodyTrendContent');
+  if (!container) return;
+  container.innerHTML = '<div class="loading-spinner">체형 변화 데이터를 불러오는 중...</div>';
+  try {
+    var data = await apiFetch('/api/admin/members/' + userId + '/body-trend');
+    var html = '';
+
+    var ws = data.workoutSummary || {};
+    html += '<div class="stats-grid" style="margin-bottom:16px">';
+    html += statCard('추천 루틴', parseInt(ws.routine_count) || 0, '&#x1f3cb;');
+    html += statCard('야외 운동', parseInt(ws.outdoor_count) || 0, '&#x1f333;');
+    html += statCard('개인 운동', parseInt(ws.personal_count) || 0, '&#x1f4aa;');
+    html += statCard('총 운동', parseInt(ws.total_workouts) || 0, '&#x1f4ca;');
+    html += '</div>';
+
+    html += '<div class="card" style="margin-bottom:16px"><div class="card-header">체형 변화 추이</div><div class="card-body">';
+    if (data.bodyAnalyses && data.bodyAnalyses.length > 0) {
+      html += '<div style="overflow-x:auto">';
+      html += '<table><thead><tr><th>분석일</th><th>체형</th><th>어깨</th><th>골반</th><th>다리</th><th>자세 점수</th><th>어깨 밸런스</th><th>골반 밸런스</th></tr></thead><tbody>';
+      data.bodyAnalyses.forEach(function(a) {
+        var q = typeof a.qualitative_data === 'string' ? JSON.parse(a.qualitative_data) : (a.qualitative_data || {});
+        var posture = q.posture || {};
+        html += '<tr>';
+        html += '<td>' + formatDate(a.analyzed_at) + '</td>';
+        html += '<td style="font-weight:700;color:var(--accent);font-size:16px">' + (q.bodyType || '-') + '</td>';
+        html += '<td>' + (q.upperBody?.shoulderWidth?.value || '-') + '</td>';
+        html += '<td>' + (q.lowerBody?.hipWidth?.value || '-') + '</td>';
+        html += '<td>' + (q.lowerBody?.legLength?.value || '-') + '</td>';
+        html += '<td style="text-align:center">' + renderScore(posture.overallAlignment?.score) + '</td>';
+        html += '<td style="text-align:center">' + renderScore(posture.shoulderBalance?.score) + '</td>';
+        html += '<td style="text-align:center">' + renderScore(posture.hipBalance?.score) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+
+      if (data.bodyAnalyses.length >= 2) {
+        html += '<div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:8px">';
+        html += '<div style="font-weight:600;margin-bottom:8px;font-size:13px;color:var(--primary)">자세 점수 변화 추이</div>';
+        var maxScore = 5;
+        data.bodyAnalyses.forEach(function(a) {
+          var q = typeof a.qualitative_data === 'string' ? JSON.parse(a.qualitative_data) : (a.qualitative_data || {});
+          var score = q.posture?.overallAlignment?.score || 0;
+          var pct = Math.round((score / maxScore) * 100);
+          var color = score >= 4 ? 'var(--success)' : score >= 3 ? 'var(--warning)' : 'var(--danger)';
+          html += '<div class="text-chart-row">';
+          html += '<div class="text-chart-date">' + formatDate(a.analyzed_at) + '</div>';
+          html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>';
+          html += '<div class="text-chart-val">' + score + '/5</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+    } else {
+      html += '<div class="empty-msg">체형 분석 기록이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">추천 루틴 기록</div><div class="card-body">';
+    if (data.routineRecords && data.routineRecords.length > 0) {
+      html += '<table><thead><tr><th>날짜</th><th>유형</th><th>루틴</th></tr></thead><tbody>';
+      data.routineRecords.forEach(function(r) {
+        var d = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
+        html += '<tr>';
+        html += '<td>' + (d.date || formatDate(r.created_at)) + '</td>';
+        html += '<td><span class="badge badge-active">' + (d.activityLevel || '-') + '</span></td>';
+        html += '<td style="font-size:12px">' + (d.dailyReport || '-').substring(0, 60) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">추천 루틴 기록이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">야외 운동 기록</div><div class="card-body">';
+    if (data.outdoorRecords && data.outdoorRecords.length > 0) {
+      html += '<table><thead><tr><th>날짜</th><th>유형</th><th>내용</th></tr></thead><tbody>';
+      data.outdoorRecords.forEach(function(r) {
+        var d = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
+        html += '<tr>';
+        html += '<td>' + (d.date || formatDate(r.created_at)) + '</td>';
+        html += '<td><span class="badge badge-gold">' + (d.activityLevel || '-') + '</span></td>';
+        html += '<td style="font-size:12px">' + (d.dailyReport || '-').substring(0, 60) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">야외 운동 기록이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function renderScore(score) {
+  if (!score) return '-';
+  var s = parseInt(score);
+  var color = s >= 4 ? 'var(--success)' : s >= 3 ? 'var(--warning)' : 'var(--danger)';
+  var stars = '';
+  for (var i = 0; i < 5; i++) {
+    stars += '<span style="color:' + (i < s ? color : 'var(--border)') + '">&#9733;</span>';
+  }
+  return stars;
+}
+
+async function loadTrainers(page) {
+  currentTrainersPage = page || 1;
+  const container = document.getElementById('trainersContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  const approved = document.getElementById('trainerApprovedFilter').value;
+  const params = new URLSearchParams({ page: currentTrainersPage, limit: 15 });
+  if (approved) params.set('approved', approved);
+  try {
+    const data = await apiFetch('/api/admin/trainers?' + params);
+    let html = '';
+    if (data.trainers && data.trainers.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>이름</th><th>이메일</th><th>전화번호</th><th>전문분야</th><th>관리회원수</th><th>영상수</th><th>스케줄수</th><th>이벤트수</th><th>총수익</th><th>승인상태</th><th>액션</th>';
+      html += '</tr></thead><tbody>';
+      data.trainers.forEach(t => {
+        const specs = Array.isArray(t.specialties) ? t.specialties.join(', ') : (t.specialties || '-');
+        html += '<tr>';
+        html += '<td><a href="javascript:void(0)" onclick="openTrainerDetail(\'' + t.id + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + (t.name || '-') + '</a></td>';
+        html += '<td>' + (t.email || '-') + '</td>';
+        html += '<td>' + (t.phone || '-') + '</td>';
+        html += '<td>' + specs + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.member_count) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.video_count) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.schedule_count) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.event_count) || 0) + '</td>';
+        html += '<td style="text-align:right">' + formatNumber(parseInt(t.total_revenue) || 0) + '원</td>';
+        html += '<td>' + (t.approved ? '<span class="badge badge-approved">승인됨</span>' : '<span class="badge badge-pending">대기중</span>') + '</td>';
+        html += '<td>';
+        if (!t.approved) {
+          html += '<button class="btn btn-success btn-sm" onclick="approveTrainer(\'' + t.id + '\', true)" style="margin-right:4px">승인</button>';
+        } else {
+          html += '<button class="btn btn-danger btn-sm" onclick="approveTrainer(\'' + t.id + '\', false)">취소</button>';
+        }
+        html += '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+
+      html += renderPagination(data.page, data.totalPages, data.total, 'loadTrainers');
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">트레이너 데이터가 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function approveTrainer(id, approved) {
+  try {
+    await apiFetch('/api/admin/trainers/' + id + '/approve', { method: 'PUT', body: JSON.stringify({ approved }) });
+    loadTrainers(currentTrainersPage);
+  } catch (err) {
+    alert('승인 상태 변경 실패: ' + err.message);
+  }
+}
+
+async function approveTrainerFromDashboard(id) {
+  if (!confirm('이 트레이너를 승인하시겠습니까?')) return;
+  try {
+    await apiFetch('/api/admin/trainers/' + id + '/approve', { method: 'PUT', body: JSON.stringify({ approved: true }) });
+    loadDashboard();
+  } catch (err) {
+    alert('승인 실패: ' + err.message);
+  }
+}
+
+async function openTrainerDetail(id) {
+  const modal = document.getElementById('trainerModal');
+  const body = document.getElementById('trainerModalBody');
+  modal.classList.add('show');
+  body.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/trainers/' + id);
+    const t = data.trainer;
+    const specs = Array.isArray(t.specialties) ? t.specialties.join(', ') : (t.specialties || '-');
+    const certs = Array.isArray(t.certifications) ? t.certifications.join(', ') : (t.certifications || '-');
+
+    let html = '<div class="detail-grid">';
+    html += detailItem('이름', t.name || '-');
+    html += detailItem('이메일', t.email || '-');
+    html += detailItem('전화번호', t.phone || '-');
+    html += detailItem('전문분야', specs);
+    html += detailItem('경력', t.career || '-');
+    html += detailItem('자격증', certs);
+    html += detailItem('승인 상태', t.approved ? '승인됨' : '대기중');
+    html += detailItem('가입일', formatDate(t.created_at));
+    html += detailItem('관리 회원수', formatNumber(parseInt(t.member_count) || 0));
+    html += detailItem('영상수', formatNumber(parseInt(t.video_count) || 0));
+    html += detailItem('이벤트수', formatNumber(parseInt(t.event_count) || 0));
+    html += detailItem('총수익', formatNumber(parseInt(t.total_revenue) || 0) + '원');
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">관리 회원 목록</div><div class="card-body">';
+    if (data.members && data.members.length > 0) {
+      html += '<table><thead><tr><th>이름</th><th>이메일</th><th>전화번호</th><th>등록일</th></tr></thead><tbody>';
+      data.members.forEach(m => {
+        html += '<tr><td>' + (m.member_name || '-') + '</td><td>' + (m.member_email || '-') + '</td><td>' + (m.member_phone || '-') + '</td><td>' + formatDate(m.created_at) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">관리 회원이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    body.innerHTML = html;
+  } catch (err) {
+    body.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function closeTrainerModal() {
+  document.getElementById('trainerModal').classList.remove('show');
+}
+
+function showRevenueTab(tab) {
+  currentRevenueTab = tab;
+  ['revTabOverview', 'revTabMemberPayments', 'revTabTrainerRevenues'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'btn btn-outline';
+    el.style.background = '';
+  });
+  const activeMap = { overview: 'revTabOverview', memberPayments: 'revTabMemberPayments', trainerRevenues: 'revTabTrainerRevenues' };
+  const activeEl = document.getElementById(activeMap[tab]);
+  if (activeEl) { activeEl.className = 'btn btn-info'; activeEl.style.background = 'var(--accent)'; }
+  loadRevenueTab(tab);
+}
+
+async function loadRevenueTab(tab) {
+  if (tab === 'overview') loadRevenueOverview();
+  else if (tab === 'memberPayments') loadMemberPayments(1);
+  else if (tab === 'trainerRevenues') loadTrainerRevenues(1);
+}
+
+async function loadRevenueOverview() {
+  const container = document.getElementById('revenueContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/revenue/overview');
+    let html = '';
+
+    html += '<div class="stats-grid">';
+    html += statCard('총 회원 매출', formatAmount(data.memberRevenueTotal).replace('원',''), '&#x1f4b3;');
+    html += statCard('총 트레이너 매출', formatAmount(data.trainerRevenueTotal).replace('원',''), '&#x1f3cb;');
+    html += statCard('유료 회원수', data.paidMembersCount, '&#x1f451;');
+    html += statCard('총 합계', formatAmount(data.memberRevenueTotal + data.trainerRevenueTotal).replace('원',''), '&#x1f4b0;');
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">회원 결제 유형별 매출</div><div class="card-body">';
+    if (data.revenueByPaymentType && data.revenueByPaymentType.length > 0) {
+      const maxPT = Math.max(...data.revenueByPaymentType.map(r => parseInt(r.total) || 0), 1);
+      data.revenueByPaymentType.forEach(r => {
+        const pct = Math.round((parseInt(r.total) / maxPT) * 100);
+        html += '<div class="bar-chart-item">';
+        html += '<div class="bar-chart-label" style="width:80px">' + (PAYMENT_TYPE_LABELS[r.payment_type] || r.payment_type) + '</div>';
+        html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--accent)">' + '</div></div>';
+        html += '<div class="bar-chart-count" style="width:100px">' + formatAmount(parseInt(r.total)) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">트레이너 카테고리별 매출</div><div class="card-body">';
+    if (data.revenueByTrainerCategory && data.revenueByTrainerCategory.length > 0) {
+      const maxTC = Math.max(...data.revenueByTrainerCategory.map(r => parseInt(r.total) || 0), 1);
+      data.revenueByTrainerCategory.forEach(r => {
+        const pct = Math.round((parseInt(r.total) / maxTC) * 100);
+        html += '<div class="bar-chart-item">';
+        html += '<div class="bar-chart-label" style="width:80px">' + (REVENUE_CATEGORY_LABELS[r.category] || r.category) + '</div>';
+        html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--info)">' + '</div></div>';
+        html += '<div class="bar-chart-count" style="width:100px">' + formatAmount(parseInt(r.total)) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">월별 회원 매출 추이</div><div class="card-body text-chart">';
+    if (data.monthlyMemberRevenue && data.monthlyMemberRevenue.length > 0) {
+      const maxMR = Math.max(...data.monthlyMemberRevenue.map(r => parseInt(r.total) || 0), 1);
+      data.monthlyMemberRevenue.forEach(r => {
+        const pct = Math.round((parseInt(r.total) / maxMR) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + r.month + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="text-chart-val" style="width:80px">' + formatAmount(parseInt(r.total)) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">월별 트레이너 매출 추이</div><div class="card-body text-chart">';
+    if (data.monthlyTrainerRevenue && data.monthlyTrainerRevenue.length > 0) {
+      const maxTR = Math.max(...data.monthlyTrainerRevenue.map(r => parseInt(r.total) || 0), 1);
+      data.monthlyTrainerRevenue.forEach(r => {
+        const pct = Math.round((parseInt(r.total) / maxTR) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + r.month + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:var(--info)"></div></div>';
+        html += '<div class="text-chart-val" style="width:80px">' + formatAmount(parseInt(r.total)) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">Top 10 유료회원</div><div class="card-body" style="overflow-x:auto">';
+    if (data.topPayingMembers && data.topPayingMembers.length > 0) {
+      html += '<table><thead><tr><th>#</th><th>이름</th><th>이메일</th><th>등급</th><th>총결제액</th><th>결제횟수</th></tr></thead><tbody>';
+      data.topPayingMembers.forEach((m, i) => {
+        html += '<tr><td>' + (i + 1) + '</td><td>' + (m.name || '-') + '</td><td>' + (m.email || '-') + '</td><td>' + tierBadge(m.tier) + '</td><td style="text-align:right;font-weight:600">' + formatAmount(parseInt(m.total_paid)) + '</td><td style="text-align:center">' + formatNumber(parseInt(m.payment_count)) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">유료회원 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">Top 10 매출 트레이너</div><div class="card-body" style="overflow-x:auto">';
+    if (data.topRevenueTrainers && data.topRevenueTrainers.length > 0) {
+      html += '<table><thead><tr><th>#</th><th>이름</th><th>이메일</th><th>관리회원수</th><th>총매출</th><th>매출건수</th></tr></thead><tbody>';
+      data.topRevenueTrainers.forEach((t, i) => {
+        html += '<tr><td>' + (i + 1) + '</td><td>' + (t.name || '-') + '</td><td>' + (t.email || '-') + '</td><td style="text-align:center">' + formatNumber(parseInt(t.member_count)) + '</td><td style="text-align:right;font-weight:600">' + formatAmount(parseInt(t.total_revenue)) + '</td><td style="text-align:center">' + formatNumber(parseInt(t.revenue_count)) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">트레이너 매출 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function loadMemberPayments(page) {
+  currentMemberPaymentsPage = page || 1;
+  const container = document.getElementById('revenueContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  const params = new URLSearchParams({ page: currentMemberPaymentsPage, limit: 15 });
+  try {
+    const data = await apiFetch('/api/admin/revenue/members?' + params);
+    let html = '';
+    html += '<div style="margin-bottom:16px"><button class="btn btn-info" onclick="openAddPaymentModal()" style="background:var(--accent)">+ 결제 등록</button></div>';
+    if (data.payments && data.payments.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>회원명</th><th>이메일</th><th>등급</th><th>결제유형</th><th>금액</th><th>결제일</th><th>설명</th><th>상태</th><th>액션</th>';
+      html += '</tr></thead><tbody>';
+      data.payments.forEach(p => {
+        html += '<tr>';
+        html += '<td><a href="javascript:void(0)" onclick="openMemberDetail(\'' + p.user_id + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + (p.user_name || '-') + '</a></td>';
+        html += '<td>' + (p.user_email || '-') + '</td>';
+        html += '<td>' + tierBadge(p.user_tier) + '</td>';
+        html += '<td>' + (PAYMENT_TYPE_LABELS[p.payment_type] || p.payment_type) + '</td>';
+        html += '<td style="text-align:right;font-weight:600">' + formatAmount(p.amount) + '</td>';
+        html += '<td>' + (p.payment_date || '-') + '</td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + (p.description || '-') + '</td>';
+        html += '<td>' + (p.status === 'completed' ? '<span class="badge badge-active">완료</span>' : '<span class="badge badge-pending">' + p.status + '</span>') + '</td>';
+        html += '<td><button class="btn btn-danger btn-sm" onclick="deleteMemberPayment(\'' + p.id + '\')">삭제</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+      html += renderPagination(data.page, data.totalPages, data.total, 'loadMemberPayments');
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">결제 내역이 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function loadTrainerRevenues(page) {
+  currentTrainerRevenuesPage = page || 1;
+  const container = document.getElementById('revenueContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  const params = new URLSearchParams({ page: currentTrainerRevenuesPage, limit: 15 });
+  try {
+    const data = await apiFetch('/api/admin/revenue/trainers?' + params);
+    let html = '';
+    html += '<div style="margin-bottom:16px"><button class="btn btn-info" onclick="openAddTrainerRevenueModal()" style="background:var(--accent)">+ 매출 등록</button></div>';
+    if (data.revenues && data.revenues.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>트레이너</th><th>카테고리</th><th>금액</th><th>날짜</th><th>회원명</th><th>설명</th><th>액션</th>';
+      html += '</tr></thead><tbody>';
+      data.revenues.forEach(r => {
+        html += '<tr>';
+        html += '<td style="font-weight:500">' + (r.trainer_name || '-') + '</td>';
+        html += '<td>' + (REVENUE_CATEGORY_LABELS[r.category] || r.category) + '</td>';
+        html += '<td style="text-align:right;font-weight:600">' + formatAmount(r.amount) + '</td>';
+        html += '<td>' + (r.date || '-') + '</td>';
+        html += '<td>' + (r.member_name || '-') + '</td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + (r.description || '-') + '</td>';
+        html += '<td><button class="btn btn-danger btn-sm" onclick="deleteTrainerRevenue(\'' + r.id + '\')">삭제</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+      html += renderPagination(data.page, data.totalPages, data.total, 'loadTrainerRevenues');
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">트레이너 매출 내역이 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+async function openAddPaymentModal() {
+  const modal = document.getElementById('addPaymentModal');
+  modal.classList.add('show');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('paymentDate').value = today;
+  document.getElementById('paymentAmount').value = '';
+  document.getElementById('paymentDescription').value = '';
+  try {
+    const data = await apiFetch('/api/admin/revenue/members-list');
+    const select = document.getElementById('paymentUserId');
+    select.innerHTML = '<option value="">회원을 선택하세요</option>';
+    (data.members || []).forEach(m => {
+      select.innerHTML += '<option value="' + m.id + '">' + m.name + ' (' + m.email + ') - ' + (TIER_LABELS[m.tier] || m.tier) + '</option>';
+    });
+  } catch (err) {
+    alert('회원 목록 로딩 실패');
+  }
+}
+
+function closeAddPaymentModal() {
+  document.getElementById('addPaymentModal').classList.remove('show');
+}
+
+async function submitMemberPayment() {
+  const userId = document.getElementById('paymentUserId').value;
+  const amount = parseInt(document.getElementById('paymentAmount').value);
+  const paymentType = document.getElementById('paymentType').value;
+  const paymentDate = document.getElementById('paymentDate').value;
+  const description = document.getElementById('paymentDescription').value;
+  if (!userId || !amount || !paymentDate) { alert('필수 항목을 입력해 주세요.'); return; }
+  try {
+    await apiFetch('/api/admin/revenue/members', {
+      method: 'POST',
+      body: JSON.stringify({ userId, amount, paymentType, paymentDate, description })
+    });
+    closeAddPaymentModal();
+    loadMemberPayments(1);
+  } catch (err) {
+    alert('결제 등록 실패: ' + err.message);
+  }
+}
+
+async function deleteMemberPayment(id) {
+  if (!confirm('이 결제 기록을 삭제하시겠습니까?')) return;
+  try {
+    await apiFetch('/api/admin/revenue/members/' + id, { method: 'DELETE' });
+    loadMemberPayments(currentMemberPaymentsPage);
+  } catch (err) {
+    alert('삭제 실패: ' + err.message);
+  }
+}
+
+async function openAddTrainerRevenueModal() {
+  const modal = document.getElementById('addTrainerRevenueModal');
+  modal.classList.add('show');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('revenueDate').value = today;
+  document.getElementById('revenueAmount').value = '';
+  document.getElementById('revenueMemberName').value = '';
+  document.getElementById('revenueDescription').value = '';
+  try {
+    const data = await apiFetch('/api/admin/revenue/trainers-list');
+    const select = document.getElementById('revenueTrainerId');
+    select.innerHTML = '<option value="">트레이너를 선택하세요</option>';
+    (data.trainers || []).forEach(t => {
+      select.innerHTML += '<option value="' + t.id + '">' + t.name + ' (' + t.email + ')</option>';
+    });
+  } catch (err) {
+    alert('트레이너 목록 로딩 실패');
+  }
+}
+
+function closeAddTrainerRevenueModal() {
+  document.getElementById('addTrainerRevenueModal').classList.remove('show');
+}
+
+async function submitTrainerRevenue() {
+  const trainerId = document.getElementById('revenueTrainerId').value;
+  const amount = parseInt(document.getElementById('revenueAmount').value);
+  const category = document.getElementById('revenueCategory').value;
+  const date = document.getElementById('revenueDate').value;
+  const memberName = document.getElementById('revenueMemberName').value;
+  const description = document.getElementById('revenueDescription').value;
+  if (!trainerId || !amount || !date) { alert('필수 항목을 입력해 주세요.'); return; }
+  try {
+    await apiFetch('/api/admin/revenue/trainers', {
+      method: 'POST',
+      body: JSON.stringify({ trainerId, amount, category, date, memberName, description })
+    });
+    closeAddTrainerRevenueModal();
+    loadTrainerRevenues(1);
+  } catch (err) {
+    alert('매출 등록 실패: ' + err.message);
+  }
+}
+
+async function deleteTrainerRevenue(id) {
+  if (!confirm('이 매출 기록을 삭제하시겠습니까?')) return;
+  try {
+    await apiFetch('/api/admin/revenue/trainers/' + id, { method: 'DELETE' });
+    loadTrainerRevenues(currentTrainerRevenuesPage);
+  } catch (err) {
+    alert('삭제 실패: ' + err.message);
+  }
+}
+
+async function loadAnalytics() {
+  const container = document.getElementById('analyticsContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/data-analytics');
+    let html = '';
+
+    const vol = data.dataVolume || {};
+    html += '<div class="stats-grid">';
+    html += statCard('운동기록', parseInt(vol.workouts) || 0, '&#x1f3cb;');
+    html += statCard('AI분석', parseInt(vol.analyses) || 0, '&#x1f916;');
+    html += statCard('PT레슨', parseInt(vol.pt_lessons) || 0, '&#x1f4d6;');
+    html += statCard('이벤트', parseInt(vol.events) || 0, '&#x1f389;');
+    html += statCard('등록', parseInt(vol.registrations) || 0, '&#x1f4cb;');
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">운동 기록 유형별</div><div class="card-body">';
+    const maxW = Math.max(...(data.workoutStats || []).map(w => parseInt(w.cnt) || 0), 1);
+    (data.workoutStats || []).forEach(w => {
+      const pct = Math.round((parseInt(w.cnt) / maxW) * 100);
+      html += '<div class="bar-chart-item">';
+      html += '<div class="bar-chart-label">' + (w.record_type || '-') + '</div>';
+      html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--info)">' + '</div></div>';
+      html += '<div class="bar-chart-count">' + formatNumber(parseInt(w.cnt)) + '</div>';
+      html += '</div>';
+    });
+    if (!data.workoutStats || data.workoutStats.length === 0) html += '<div class="empty-msg">데이터가 없습니다</div>';
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">분석 기록 유형별</div><div class="card-body">';
+    const maxA = Math.max(...(data.analysisStats || []).map(a => parseInt(a.cnt) || 0), 1);
+    (data.analysisStats || []).forEach(a => {
+      const pct = Math.round((parseInt(a.cnt) / maxA) * 100);
+      html += '<div class="bar-chart-item">';
+      html += '<div class="bar-chart-label">' + (a.analysis_type || '-') + '</div>';
+      html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--accent)">' + '</div></div>';
+      html += '<div class="bar-chart-count">' + formatNumber(parseInt(a.cnt)) + '</div>';
+      html += '</div>';
+    });
+    if (!data.analysisStats || data.analysisStats.length === 0) html += '<div class="empty-msg">데이터가 없습니다</div>';
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">사용자 증가 추이 (최근 30일)</div><div class="card-body text-chart">';
+    if (data.userGrowth && data.userGrowth.length > 0) {
+      const maxUG = Math.max(...data.userGrowth.map(u => parseInt(u.cnt) || 0), 1);
+      data.userGrowth.forEach(u => {
+        const pct = Math.round((parseInt(u.cnt) / maxUG) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + formatDateShort(u.date) + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="text-chart-val">' + parseInt(u.cnt) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">일별 운동 기록 추이</div><div class="card-body text-chart">';
+    if (data.dailyWorkouts && data.dailyWorkouts.length > 0) {
+      const maxDW = Math.max(...data.dailyWorkouts.map(d => parseInt(d.cnt) || 0), 1);
+      data.dailyWorkouts.forEach(d => {
+        const pct = Math.round((parseInt(d.cnt) / maxDW) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + formatDateShort(d.date) + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:var(--info)"></div></div>';
+        html += '<div class="text-chart-val">' + parseInt(d.cnt) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">추천 루틴 기록</div><div class="card-body">';
+    if (data.routineStats && data.routineStats.length > 0) {
+      var maxRS = Math.max(...data.routineStats.map(function(r) { return parseInt(r.cnt) || 0; }), 1);
+      data.routineStats.forEach(function(r) {
+        var pct = Math.round((parseInt(r.cnt) / maxRS) * 100);
+        html += '<div class="bar-chart-item">';
+        html += '<div class="bar-chart-label">' + (r.activity_level || '-') + '</div>';
+        html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--success)">' + '</div></div>';
+        html += '<div class="bar-chart-count">' + formatNumber(parseInt(r.cnt)) + '건 (' + formatNumber(parseInt(r.unique_users)) + '명)</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">추천 루틴 기록이 없습니다</div>';
+    }
+    if (data.recentRoutines && data.recentRoutines.length > 0) {
+      html += '<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">최근 기록</div>';
+      html += '<table><thead><tr><th>회원</th><th>날짜</th><th>내용</th></tr></thead><tbody>';
+      data.recentRoutines.forEach(function(r) {
+        var d = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
+        html += '<tr><td>' + (r.user_name || '-') + '</td><td>' + (d.date || formatDate(r.created_at)) + '</td><td style="font-size:12px">' + ((d.dailyReport || '-').substring(0, 50)) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">야외 운동 기록</div><div class="card-body">';
+    if (data.outdoorStats && data.outdoorStats.length > 0) {
+      var maxOS = Math.max(...data.outdoorStats.map(function(r) { return parseInt(r.cnt) || 0; }), 1);
+      data.outdoorStats.forEach(function(r) {
+        var pct = Math.round((parseInt(r.cnt) / maxOS) * 100);
+        html += '<div class="bar-chart-item">';
+        html += '<div class="bar-chart-label">' + (r.activity_level || '-') + '</div>';
+        html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:#22c55e">' + '</div></div>';
+        html += '<div class="bar-chart-count">' + formatNumber(parseInt(r.cnt)) + '건 (' + formatNumber(parseInt(r.unique_users)) + '명)</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">야외 운동 기록이 없습니다</div>';
+    }
+    if (data.recentOutdoor && data.recentOutdoor.length > 0) {
+      html += '<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">최근 기록</div>';
+      html += '<table><thead><tr><th>회원</th><th>날짜</th><th>내용</th></tr></thead><tbody>';
+      data.recentOutdoor.forEach(function(r) {
+        var d = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
+        html += '<tr><td>' + (r.user_name || '-') + '</td><td>' + (d.date || formatDate(r.created_at)) + '</td><td style="font-size:12px">' + ((d.dailyReport || '-').substring(0, 50)) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="grid-2">';
+
+    html += '<div class="card"><div class="card-header">루틴 사용 통계 (유형별)</div><div class="card-body">';
+    if (data.routineUsageStats && data.routineUsageStats.length > 0) {
+      var typeLabels = { standard: '기본 루틴', trainer: '트레이너 루틴', ai: 'AI 맞춤', outdoor: '야외 운동' };
+      var maxRU = Math.max(...data.routineUsageStats.map(function(r) { return parseInt(r.total_usage) || 0; }), 1);
+      data.routineUsageStats.forEach(function(r) {
+        var pct = Math.round((parseInt(r.total_usage) / maxRU) * 100);
+        html += '<div class="bar-chart-item">';
+        html += '<div class="bar-chart-label">' + (typeLabels[r.routine_type] || r.routine_type) + '</div>';
+        html += '<div class="bar-chart-bar"><div class="bar-chart-fill" style="width:' + pct + '%;background:var(--accent)">' + '</div></div>';
+        html += '<div class="bar-chart-count">' + formatNumber(parseInt(r.total_usage)) + '회 (' + formatNumber(parseInt(r.unique_users)) + '명)</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">루틴 사용 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">인기 루틴 Top 15</div><div class="card-body">';
+    if (data.topRoutines && data.topRoutines.length > 0) {
+      html += '<table><thead><tr><th>#</th><th>루틴명</th><th>유형</th><th>사용횟수</th><th>사용자수</th></tr></thead><tbody>';
+      var typeLabels2 = { standard: '기본', trainer: '트레이너', ai: 'AI', outdoor: '야외' };
+      data.topRoutines.forEach(function(r, i) {
+        html += '<tr><td>' + (i + 1) + '</td><td>' + (r.routine_name || '-') + '</td><td>' + (typeLabels2[r.routine_type] || r.routine_type) + '</td><td style="text-align:center">' + formatNumber(parseInt(r.usage_count) || 0) + '</td><td style="text-align:center">' + formatNumber(parseInt(r.unique_users) || 0) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">Top 10 활성 사용자</div><div class="card-body" style="overflow-x:auto">';
+    if (data.topActiveUsers && data.topActiveUsers.length > 0) {
+      html += '<table><thead><tr><th>#</th><th>이름</th><th>이메일</th><th>등급</th><th>운동기록수</th></tr></thead><tbody>';
+      data.topActiveUsers.forEach((u, i) => {
+        html += '<tr><td>' + (i + 1) + '</td><td>' + (u.name || '-') + '</td><td>' + (u.email || '-') + '</td><td>' + tierBadge(u.tier) + '</td><td style="text-align:center">' + formatNumber(parseInt(u.workout_count) || 0) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">트레이너 성과</div><div class="card-body" style="overflow-x:auto">';
+    if (data.trainerPerformance && data.trainerPerformance.length > 0) {
+      html += '<table><thead><tr><th>이름</th><th>이메일</th><th>관리회원수</th><th>총수익</th><th>레슨수</th></tr></thead><tbody>';
+      data.trainerPerformance.forEach(t => {
+        html += '<tr><td>' + (t.name || '-') + '</td><td>' + (t.email || '-') + '</td><td style="text-align:center">' + formatNumber(parseInt(t.member_count) || 0) + '</td><td style="text-align:right">' + formatNumber(parseInt(t.total_revenue) || 0) + '원</td><td style="text-align:center">' + formatNumber(parseInt(t.lesson_count) || 0) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+// ==================== 회원권 관리 ====================
+
+const MEMBERSHIP_STATUS_LABELS = { active: '활성', expired: '만료', paused: '일시정지', cancelled: '취소' };
+const MEMBERSHIP_STATUS_BADGE = { active: 'badge-active', expired: 'badge-inactive', paused: 'badge-suspended', cancelled: 'badge-inactive' };
+let currentMembershipsPage = 1;
+let membershipDebounceTimer = null;
+
+function debouncedLoadMemberships() {
+  clearTimeout(membershipDebounceTimer);
+  membershipDebounceTimer = setTimeout(() => loadMemberships(1), 300);
+}
+
+async function loadMemberships(page) {
+  currentMembershipsPage = page || 1;
+  const container = document.getElementById('membershipsContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  const search = document.getElementById('membershipSearch').value;
+  const filter = document.getElementById('membershipFilter').value;
+  const params = new URLSearchParams({ page: currentMembershipsPage, limit: 15, search, filter });
+  try {
+    const data = await apiFetch('/api/admin/memberships?' + params);
+    let html = '';
+    if (data.memberships && data.memberships.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>회원</th><th>플랜</th><th>기간</th><th>PT (사용/총)</th><th>가격</th><th>상태</th><th>메모</th><th>액션</th>';
+      html += '</tr></thead><tbody>';
+      data.memberships.forEach(m => {
+        const st = m.status || 'active';
+        const expiring = st === 'active' && !m.is_past_end && daysUntil(m.end_date) <= 30 && daysUntil(m.end_date) >= 0;
+        html += '<tr>';
+        membershipRowCache[m.id] = m;
+        html += '<td><a href="javascript:void(0)" onclick="openMemberDetail(\'' + escHtml(m.user_id) + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + escHtml(m.user_name || '-') + '</a><div style="font-size:11px;color:var(--text-secondary)">' + escHtml(m.user_email || '') + '</div></td>';
+        html += '<td style="font-weight:500">' + escHtml(m.plan_name || '-') + '</td>';
+        html += '<td style="font-size:12px">' + (m.start_date || '-') + ' ~ ' + (m.end_date || '-') + (expiring ? '<br><span class="badge badge-suspended">만료 임박</span>' : '') + '</td>';
+        html += '<td style="text-align:center">' + (parseInt(m.pt_sessions_used) || 0) + ' / ' + (parseInt(m.pt_sessions_total) || 0) + '</td>';
+        html += '<td style="text-align:right;font-weight:600">' + formatAmount(m.price) + '</td>';
+        html += '<td><span class="badge ' + (MEMBERSHIP_STATUS_BADGE[st] || 'badge-general') + '">' + (MEMBERSHIP_STATUS_LABELS[st] || st) + '</span></td>';
+        html += '<td style="font-size:12px;color:var(--text-secondary)">' + escHtml(m.memo || '-') + '</td>';
+        html += '<td style="white-space:nowrap">';
+        html += '<button class="btn btn-info btn-sm" onclick="openMembershipModalById(\'' + escHtml(m.id) + '\')" style="margin-right:4px">수정</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="deleteMembership(\'' + escHtml(m.id) + '\')">삭제</button>';
+        html += '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+      html += renderPagination(data.page, data.totalPages, data.total, 'loadMemberships');
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">회원권 데이터가 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function escHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const membershipRowCache = {};
+
+function daysUntil(dateStr) {
+  if (!dateStr) return 9999;
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return 9999;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.round((d - now) / (1000 * 60 * 60 * 24));
+}
+
+function openMembershipModalById(id) {
+  const m = membershipRowCache[id];
+  if (!m) { alert('회원권 정보를 찾을 수 없습니다. 목록을 새로고침해 주세요.'); return; }
+  openMembershipModal(m);
+}
+
+async function openMembershipModal(m) {
+  const modal = document.getElementById('membershipModal');
+  modal.classList.add('show');
+  const editing = m && m.id;
+  document.getElementById('membershipModalTitle').textContent = editing ? '회원권 수정' : '회원권 등록';
+  document.getElementById('membershipUserGroup').style.display = editing ? 'none' : 'block';
+  document.getElementById('membershipId').value = editing ? m.id : '';
+  document.getElementById('membershipPlanName').value = editing ? (m.plan_name || '') : '';
+  document.getElementById('membershipPrice').value = editing ? (m.price || 0) : '';
+  document.getElementById('membershipStartDate').value = editing ? (m.start_date || '') : new Date().toISOString().split('T')[0];
+  document.getElementById('membershipEndDate').value = editing ? (m.end_date || '') : '';
+  document.getElementById('membershipPtTotal').value = editing ? (m.pt_sessions_total || 0) : '';
+  document.getElementById('membershipPtUsed').value = editing ? (m.pt_sessions_used || 0) : '';
+  document.getElementById('membershipStatus').value = editing ? (m.status || 'active') : 'active';
+  document.getElementById('membershipMemo').value = editing ? (m.memo || '') : '';
+  if (!editing) {
+    try {
+      const data = await apiFetch('/api/admin/revenue/members-list');
+      const select = document.getElementById('membershipUserId');
+      select.innerHTML = '<option value="">회원을 선택하세요</option>';
+      (data.members || []).forEach(u => {
+        select.innerHTML += '<option value="' + escHtml(u.id) + '">' + escHtml(u.name) + ' (' + escHtml(u.email) + ')</option>';
+      });
+    } catch (err) {
+      alert('회원 목록 로딩 실패');
+    }
+  }
+}
+
+function closeMembershipModal() {
+  document.getElementById('membershipModal').classList.remove('show');
+}
+
+async function submitMembership() {
+  const id = document.getElementById('membershipId').value;
+  const editing = !!id;
+  const body = {
+    userId: document.getElementById('membershipUserId').value,
+    planName: document.getElementById('membershipPlanName').value,
+    price: parseInt(document.getElementById('membershipPrice').value) || 0,
+    startDate: document.getElementById('membershipStartDate').value,
+    endDate: document.getElementById('membershipEndDate').value,
+    ptSessionsTotal: parseInt(document.getElementById('membershipPtTotal').value) || 0,
+    ptSessionsUsed: parseInt(document.getElementById('membershipPtUsed').value) || 0,
+    status: document.getElementById('membershipStatus').value,
+    memo: document.getElementById('membershipMemo').value,
+  };
+  if (!editing && !body.userId) { alert('회원을 선택해 주세요.'); return; }
+  if (!body.planName || !body.startDate || !body.endDate) { alert('플랜명, 시작일, 종료일을 입력해 주세요.'); return; }
+  try {
+    if (editing) {
+      await apiFetch('/api/admin/memberships/' + id, { method: 'PUT', body: JSON.stringify(body) });
+    } else {
+      await apiFetch('/api/admin/memberships', { method: 'POST', body: JSON.stringify(body) });
+    }
+    closeMembershipModal();
+    loadMemberships(currentMembershipsPage);
+  } catch (err) {
+    alert('저장 실패: ' + err.message);
+  }
+}
+
+async function deleteMembership(id) {
+  if (!confirm('이 회원권을 삭제하시겠습니까?')) return;
+  try {
+    await apiFetch('/api/admin/memberships/' + id, { method: 'DELETE' });
+    loadMemberships(currentMembershipsPage);
+  } catch (err) {
+    alert('삭제 실패: ' + err.message);
+  }
+}
+
+// ==================== 출석 관리 ====================
+
+const ATTENDANCE_SOURCE_LABELS = { manual: '수동', kiosk: '키오스크', app: '앱' };
+
+async function loadAttendance() {
+  const container = document.getElementById('attendanceContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/attendance/summary');
+    let html = '';
+
+    html += '<div class="stats-grid">';
+    html += statCard('오늘 방문', data.todayCount, '&#x1f6b6;');
+    html += statCard('오늘 방문 회원수', data.uniqueTodayCount, '&#x1f465;');
+    html += statCard('최근 7일 방문', data.weekCount, '&#x1f4c5;');
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-header">일별 방문 추이 (최근 14일)</div><div class="card-body text-chart">';
+    if (data.dailyTrend && data.dailyTrend.length > 0) {
+      const maxD = Math.max(...data.dailyTrend.map(r => parseInt(r.cnt) || 0), 1);
+      data.dailyTrend.forEach(r => {
+        const pct = Math.round((parseInt(r.cnt) / maxD) * 100);
+        html += '<div class="text-chart-row">';
+        html += '<div class="text-chart-date">' + formatDateShort(r.visit_date) + '</div>';
+        html += '<div class="text-chart-bar-container"><div class="text-chart-bar-fill" style="width:' + pct + '%;background:var(--success)"></div></div>';
+        html += '<div class="text-chart-val">' + parseInt(r.cnt) + '</div>';
+        html += '</div>';
+      });
+    } else {
+      html += '<div class="empty-msg">출석 데이터가 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card"><div class="card-header">최근 체크인</div><div class="card-body" style="overflow-x:auto">';
+    if (data.recentCheckIns && data.recentCheckIns.length > 0) {
+      html += '<table><thead><tr><th>회원</th><th>이메일</th><th>방문일</th><th>체크인 시각</th><th>출처</th><th>액션</th></tr></thead><tbody>';
+      data.recentCheckIns.forEach(r => {
+        html += '<tr>';
+        html += '<td><a href="javascript:void(0)" onclick="openMemberDetail(\'' + escHtml(r.user_id) + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + escHtml(r.user_name || '-') + '</a></td>';
+        html += '<td>' + escHtml(r.user_email || '-') + '</td>';
+        html += '<td>' + escHtml(r.visit_date || '-') + '</td>';
+        html += '<td>' + formatDateTime(r.check_in_at) + '</td>';
+        html += '<td><span class="badge badge-general">' + (ATTENDANCE_SOURCE_LABELS[r.source] || r.source) + '</span></td>';
+        html += '<td><button class="btn btn-danger btn-sm" onclick="deleteAttendance(\'' + r.id + '\')">삭제</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<div class="empty-msg">체크인 기록이 없습니다</div>';
+    }
+    html += '</div></div>';
+
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function formatDateTime(d) {
+  if (!d) return '-';
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return '-';
+  return formatDate(date) + ' ' + String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+}
+
+async function openAttendanceModal() {
+  const modal = document.getElementById('attendanceModal');
+  modal.classList.add('show');
+  document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('attendanceSource').value = 'manual';
+  try {
+    const data = await apiFetch('/api/admin/revenue/members-list');
+    const select = document.getElementById('attendanceUserId');
+    select.innerHTML = '<option value="">회원을 선택하세요</option>';
+    (data.members || []).forEach(u => {
+      select.innerHTML += '<option value="' + escHtml(u.id) + '">' + escHtml(u.name) + ' (' + escHtml(u.email) + ')</option>';
+    });
+  } catch (err) {
+    alert('회원 목록 로딩 실패');
+  }
+}
+
+function closeAttendanceModal() {
+  document.getElementById('attendanceModal').classList.remove('show');
+}
+
+async function submitAttendance() {
+  const userId = document.getElementById('attendanceUserId').value;
+  const visitDate = document.getElementById('attendanceDate').value;
+  const source = document.getElementById('attendanceSource').value;
+  if (!userId || !visitDate) { alert('회원과 방문일을 입력해 주세요.'); return; }
+  try {
+    await apiFetch('/api/admin/attendance', { method: 'POST', body: JSON.stringify({ userId, visitDate, source }) });
+    closeAttendanceModal();
+    loadAttendance();
+  } catch (err) {
+    alert('출석 등록 실패: ' + err.message);
+  }
+}
+
+async function deleteAttendance(id) {
+  if (!confirm('이 체크인 기록을 삭제하시겠습니까?')) return;
+  try {
+    await apiFetch('/api/admin/attendance/' + id, { method: 'DELETE' });
+    loadAttendance();
+  } catch (err) {
+    alert('삭제 실패: ' + err.message);
+  }
+}
+
+// ==================== 트레이너 탭 (목록 / 성과) ====================
+
+let currentTrainerTab = 'list';
+
+function showTrainerTab(tab) {
+  currentTrainerTab = tab;
+  const listBtn = document.getElementById('trTabList');
+  const perfBtn = document.getElementById('trTabPerformance');
+  const filter = document.getElementById('trainerApprovedFilter');
+  if (tab === 'list') {
+    listBtn.className = 'btn btn-info'; listBtn.style.background = 'var(--accent)';
+    perfBtn.className = 'btn btn-outline'; perfBtn.style.background = '';
+    filter.style.display = '';
+    loadTrainers(1);
+  } else {
+    perfBtn.className = 'btn btn-info'; perfBtn.style.background = 'var(--accent)';
+    listBtn.className = 'btn btn-outline'; listBtn.style.background = '';
+    filter.style.display = 'none';
+    loadTrainerPerformance();
+  }
+}
+
+async function loadTrainerPerformance() {
+  const container = document.getElementById('trainersContent');
+  container.innerHTML = '<div class="loading-spinner">데이터를 불러오는 중...</div>';
+  try {
+    const data = await apiFetch('/api/admin/trainers/performance');
+    let html = '';
+    if (data.trainers && data.trainers.length > 0) {
+      html += '<div class="card"><div class="card-body" style="overflow-x:auto"><table><thead><tr>';
+      html += '<th>이름</th><th>이메일</th><th>배정 회원수</th><th>이번달 PT</th><th>전체 PT</th><th>이번달 매출</th><th>총 매출</th>';
+      html += '</tr></thead><tbody>';
+      data.trainers.forEach(t => {
+        html += '<tr>';
+        html += '<td><a href="javascript:void(0)" onclick="openTrainerDetail(\'' + t.id + '\')" style="color:var(--accent);font-weight:500;text-decoration:none">' + (t.name || '-') + '</a></td>';
+        html += '<td>' + (t.email || '-') + '</td>';
+        html += '<td style="text-align:center;font-weight:600">' + formatNumber(parseInt(t.assigned_members) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.pt_lessons_month) || 0) + '</td>';
+        html += '<td style="text-align:center">' + formatNumber(parseInt(t.pt_lessons_total) || 0) + '</td>';
+        html += '<td style="text-align:right">' + formatAmount(parseInt(t.revenue_month) || 0) + '</td>';
+        html += '<td style="text-align:right;font-weight:600">' + formatAmount(parseInt(t.total_revenue) || 0) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+    } else {
+      html += '<div class="card"><div class="card-body"><div class="empty-msg">승인된 트레이너가 없습니다</div></div></div>';
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }
+}
+
+function detailItem(label, value) {
+  return '<div class="detail-item"><label>' + label + '</label><div class="detail-value">' + value + '</div></div>';
+}
+
+function renderPagination(current, totalPages, total, fnName) {
+  if (totalPages <= 1) return '<div class="pagination"><span class="pagination-info">총 ' + formatNumber(total) + '건</span></div>';
+  let html = '<div class="pagination">';
+  html += '<button onclick="' + fnName + '(' + (current - 1) + ')"' + (current <= 1 ? ' disabled' : '') + '>&laquo; 이전</button>';
+
+  let start = Math.max(1, current - 2);
+  let end = Math.min(totalPages, start + 4);
+  if (end - start < 4) start = Math.max(1, end - 4);
+
+  for (let i = start; i <= end; i++) {
+    html += '<button onclick="' + fnName + '(' + i + ')"' + (i === current ? ' class="active"' : '') + '>' + i + '</button>';
+  }
+
+  html += '<button onclick="' + fnName + '(' + (current + 1) + ')"' + (current >= totalPages ? ' disabled' : '') + '>다음 &raquo;</button>';
+  html += '<span class="pagination-info">총 ' + formatNumber(total) + '건</span>';
+  html += '</div>';
+  return html;
+}
+
+document.getElementById('memberModal').addEventListener('click', function(e) {
+  if (e.target === this) closeMemberModal();
+});
+document.getElementById('trainerModal').addEventListener('click', function(e) {
+  if (e.target === this) closeTrainerModal();
+});
+document.getElementById('addPaymentModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddPaymentModal();
+});
+document.getElementById('addTrainerRevenueModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAddTrainerRevenueModal();
+});
+document.getElementById('membershipModal').addEventListener('click', function(e) {
+  if (e.target === this) closeMembershipModal();
+});
+document.getElementById('attendanceModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAttendanceModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeMemberModal();
+    closeTrainerModal();
+    closeAddPaymentModal();
+    closeAddTrainerRevenueModal();
+    closeMembershipModal();
+    closeAttendanceModal();
+  }
+});
+
+window.addEventListener('hashchange', handleRoute);
+
+(function init() {
+  const token = getToken();
+  if (token) {
+    showApp();
+    handleRoute();
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

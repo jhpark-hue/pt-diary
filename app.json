@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "A2T fitness diary",
+    "slug": "a2t-fitness-diary",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "a2tfitnessdiary",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.ptdiary",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "카메라로 운동 자세 영상 및 사진을 촬영합니다.",
+        "NSMicrophoneUsageDescription": "운동 영상 녹화 및 음성 입력에 마이크를 사용합니다.",
+        "NSPhotoLibraryUsageDescription": "사진 라이브러리에 접근하여 체형 분석 및 식단 분석에 사용합니다.",
+        "NSPhotoLibraryAddUsageDescription": "촬영한 사진을 사진 라이브러리에 저장합니다.",
+        "NSLocationWhenInUseUsageDescription": "야외 운동 경로 생성에 현재 위치가 필요합니다."
+      }
+    },
+    "android": {
+      "package": "com.example.ptdiary",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "experiments": {
+      "reactCompiler": true
+    }
+  }
+}

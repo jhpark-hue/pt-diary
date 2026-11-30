@@ -1,0 +1,31 @@
+export default {
+  all: "전체",
+  calendar: {
+    selectStart: "시작 날짜를 선택하세요",
+    selectEnd: "종료 날짜를 선택하세요",
+    monthTitle: "%{year}년 %{month}월",
+    days: ["일", "월", "화", "수", "목", "금", "토"],
+    viewAll: "전체 보기",
+    apply: "적용",
+  },
+  delete: {
+    title: "삭제",
+    message: "이 수업일지를 삭제할까요?",
+    cancel: "닫기",
+    confirm: "삭제",
+  },
+  aiSectionTitle: "AI 추천 트레이너",
+  aiEntryTitle: "트레이너 연결",
+  aiEntrySub: "나에게 딱 맞는 트레이너를 추천해드려요.",
+  logSectionTitle: "PT 수업일지",
+  emptyFiltered: "해당 기간에 수업일지가 없어요",
+  empty: "수업일지가 없어요\n+ 버튼을 눌러 첫 수업을 등록해보세요",
+  recordAction: "+수업일지 기록하기",
+  card: {
+    date: "날짜",
+    session: "세션",
+    sessionUnit: "%{count} Session",
+    totalVolume: "총 볼륨",
+    extra: "%{name} +%{count}",
+  },
+};
