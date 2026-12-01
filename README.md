@@ -12,15 +12,80 @@ PT Diary는 회원과 트레이너가 운동 기록과 PT 수업을 관리하는
 
 ## 아키텍처
 
-| 계층 | 구성 |
-| --- | --- |
-| 앱 | Expo, React Native, TypeScript. 웹과 모바일에서 공통 앱 소스를 사용합니다. |
-| 화면과 탐색 | `app/`에 화면과 회원·트레이너 탭이 있고, `src/`에 앱 진입점과 탐색 구성이 있습니다. |
-| API | `server/`의 Express 서버가 인증, 운동·수업 기록, 회복 일정 및 AI 요청을 처리합니다. |
-| 데이터 | `shared/schema.ts`의 Drizzle 스키마로 PostgreSQL을 사용합니다. |
-| 공통 코드 | `components/`, `lib/`, `locales/`에 UI, API 연결 코드, 번역 리소스가 있습니다. |
+현재 공개 코드 기준으로 Expo SDK 54, React Native 0.81, React Navigation 7을 사용합니다. 서버는 Express 5와 TypeScript로 작성되며, PostgreSQL 접근에는 Drizzle ORM과 `pg` 연결 풀을 사용합니다.
 
-회원 또는 트레이너가 앱에서 요청하면 Express API가 인증과 입력을 확인한 뒤 PostgreSQL에 기록하거나 조회합니다. AI 기능을 선택하면 서버가 설정된 모델 서비스에 요청합니다.
+```mermaid
+flowchart LR
+    Member["회원 앱"] --> Client["API 클라이언트"]
+    Trainer["트레이너 앱"] --> Client
+    Client <--> Cache["AsyncStorage · 앱 캐시"]
+    Client -->|"REST · 역할별 인증"| API["Express API"]
+    Admin["관리자 웹 · /admin"] --> API
+    API -->|"Drizzle · pg"| DB[("PostgreSQL")]
+    API -->|"분석 · 채팅 · 음성 인식"| AI["OpenAI 호환 서비스"]
+```
+
+### 앱 구조와 화면 전환
+
+| 경로 | 역할 |
+| --- | --- |
+| `index.js`, `src/App.tsx` | Expo 앱 등록과 최상위 구성. 글꼴, React Query, 회원·트레이너 인증 컨텍스트를 초기화합니다. |
+| `src/navigation/` | React Navigation의 루트 스택과 회원·트레이너 탭을 구성합니다. 인증 상태와 역할에 따라 진입 화면이 달라집니다. |
+| `app/(tabs)/`, `app/(trainer-tabs)/` | 회원 홈·운동·컨디션·AI·PT 일지와 트레이너 홈·회원·일정·영상·영양·매출·이벤트·프로필 화면입니다. |
+| `app/` | 운동 실행, 자세·식단 분석, 아테나 채팅, 트레이너 피드백, 회복 일정 등 상세 화면입니다. |
+| `components/`, `lib/`, `locales/` | 공통 UI, API 요청·인증, 위치·고도 조회, 기기 저장소, 음성 기능, 한국어·영어 번역입니다. |
+
+앱의 주요 기능은 회원·트레이너별 화면에서 출발합니다. 회원은 직접 작성한 운동 기록과 트레이너가 배정한 일정을 확인합니다. 트레이너는 회원 관리, 수업 기록, 일정 배정과 수행 여부 확인을 담당합니다. 관리자 화면은 Express가 `/admin`에서 별도의 HTML로 제공합니다.
+
+### 서버 모듈과 API
+
+| 경로 | 역할 |
+| --- | --- |
+| `server/index.ts` | 미들웨어 설정, 시작 시 DB 스키마 보정, 정적 파일과 관리자 화면 제공, HTTP 서버 실행 |
+| `server/routes.ts` | 회원 가입·로그인, 소셜 로그인 경로, 프로필·운동 기록·이벤트 API, 기능별 라우트 연결 |
+| `server/trainer-routes.ts` | 트레이너 인증과 회원 연결, 일정·영상·루틴·PT 수업·매출 관리 |
+| `server/recovery-routes.ts`, `lib/recovery-state.ts` | 회복 일정 생성·편집·배정과 상태에 따른 변경 규칙 |
+| `server/ai-routes.ts` | 체형·자세·식단 분석, 아테나 채팅, 음성 인식, 야외 운동 계획, 피트니스 상태 분석 |
+| `server/admin-routes.ts`, `server/templates/admin-dashboard.html` | 관리자 인증, 회원·트레이너 관리, 회원권·출석·매출 조회 |
+| `server/db.ts`, `server/storage.ts`, `shared/schema.ts` | PostgreSQL 연결 풀, 조회·저장 로직, Drizzle 스키마와 공유 타입 |
+
+회원·트레이너 인증에는 역할별 JWT를 사용합니다. 앱은 공통 API 클라이언트에서 액세스 토큰을 사용하고, 갱신 경로에는 리프레시 토큰을 사용합니다. 서버의 `refresh_tokens`에는 리프레시 토큰의 해시와 만료·폐기 상태를 저장합니다. 소셜 로그인과 세션 경로는 별도 구성이 필요합니다. 관리자 인증은 `/api/admin/login`에서 처리하며, 공개본에는 초기 관리자 계정을 자동 생성하는 고정 인증값이 들어 있지 않습니다.
+
+### 데이터 모델과 기록 동기화
+
+| 영역 | 주요 테이블 |
+| --- | --- |
+| 계정과 연결 | `users`, `trainers`, `trainer_members`, `trainer_connect_requests`, `refresh_tokens` |
+| 운동과 분석 이력 | `workout_records`, `trainer_pt_lessons`, `analysis_records`, `posture_tracking`, `meal_records` |
+| 일정과 콘텐츠 | `trainer_schedules`, `trainer_videos`, `trainer_routines`, `exercise_guides`, `recovery_schedules` |
+| 이벤트와 운영 | `trainer_events`, `event_registrations`, `trainer_revenues`, `member_payments`, `memberships`, `gym_attendance` |
+
+`shared/schema.ts`에 정의된 테이블 외에 서버 시작 코드에서 생성하거나 보정하는 테이블도 있습니다. 예를 들어 `workout_records`는 `server/index.ts`에서 생성되며, 운동 기록의 세부 내용을 JSONB로 저장합니다.
+
+`lib/storage.ts`는 개인 운동·PT 수업·컨디션 기록을 앱 저장소에 캐시합니다. 연결된 상태에서 서버 기록을 조회해 캐시를 갱신하고, 동기화 API인 `POST /api/workout-records/sync`로 로컬 기록을 서버에 반영합니다.
+
+### AI 분석과 회복 일정 흐름
+
+1. 회원이 사진, 영상 프레임, 음성 또는 텍스트를 기능별 화면에서 입력합니다.
+2. 앱이 해당 기능의 Express API를 호출합니다. 서버는 요청을 처리하고 설정된 OpenAI 호환 서비스에 분석을 요청합니다.
+3. 응답은 분석 화면에 표시되며, 저장한 분석 결과는 `/api/analysis-records`를 통해 조회하거나 비교할 수 있습니다.
+4. 회복 일정은 별도 흐름입니다. 트레이너가 AI 초안을 생성하거나 직접 작성하고, 내용을 검토한 뒤 회원에게 배정합니다. 회원이 체크리스트를 수행하면 상태가 `draft` → `assigned` → `completed`로 진행됩니다.
+
+| 대표 경로 | 용도 |
+| --- | --- |
+| `POST /api/ai/body-analysis` | 사진 기반 체형 분석 |
+| `POST /api/ai/posture-analysis` | 운동 자세 분석 |
+| `POST /api/ai/meal-analysis` | 식단 이미지 분석 |
+| `POST /api/ai/athena-chat` | 아테나 채팅 |
+| `POST /api/ai/speech-to-text` | 음성 입력 전사 |
+| `POST /api/ai/outdoor-plan` | 야외 운동 계획 |
+| `POST /api/trainer/recovery-schedules/ai-draft` | 트레이너용 회복 일정 초안 |
+
+### 이전 설계와 현재 구현
+
+- 첨부 개발 문서의 Expo Router·`_layout.tsx` 중심 설명은 이전 구조에 해당합니다. 현재 파일은 `app/`에 두고, 실제 화면 등록과 전환은 `src/navigation/`의 React Navigation에서 담당합니다.
+- 이전 문서에 기재된 호스팅 DB는 당시 운영 환경입니다. 공개본은 `DATABASE_URL`로 개발자가 준비한 PostgreSQL에 연결합니다.
+- API 경로는 현재 라우트 선언을 기준으로 합니다. 예를 들어 체형 분석은 `/api/ai/body-analysis`, 분석 기록은 `/api/analysis-records`입니다. AI 제공자와 모델 동작은 설정 및 실행 환경에 따라 달라집니다.
 
 ## 로컬 설치
 
