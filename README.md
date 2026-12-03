@@ -68,6 +68,10 @@ Earlier design documents described Expo Router layouts and a hosted database. Th
 
 ## Local setup
 
+See the [local development guide](DEVELOPMENT.md) for a clean checkout, VS Code debugging, environment variables, and troubleshooting.
+
+For Expo web, the API, and a small development database, start with 4 logical CPU threads, 8 GB RAM, and 15 GB of free SSD space. Android emulation needs additional resources.
+
 Install Node.js, npm, and a separate development PostgreSQL database. The API and web builds were verified with Node.js 24.
 
 ```sh
