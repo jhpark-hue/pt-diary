@@ -1,4 +1,19 @@
-# PT Diary
+# PT Diary · 운동·PT 기록과 트레이너 협업
+
+PT Diary는 주식회사 에이아이아테나(AI ATENA)의 회원·퍼스널 트레이너 협업 프로젝트입니다. 운동과 PT 수업 기록, 일정, 컨디션, 트레이너 피드백과 회복 일정을 함께 관리합니다.
+
+- 회원: 운동·수업 기록, 진행 상황 확인, 배정된 회복 일정 수행
+- 트레이너: 회원·예약·운동 루틴·피드백 및 회복 일정 관리
+- 관리자: 회원·트레이너 승인과 운영 현황 관리
+- AI 보조 기능: 구성된 모델 서비스를 활용한 자세·식사 등 분석과 운동 계획 지원
+
+Expo·React Native 앱과 Express API, PostgreSQL로 구성되며, 한국어·영문 화면을 제공합니다.
+
+[AI ATENA 회사 홈페이지](https://www.aiatena.com/) · [공개 프로젝트 소개](https://www.aiatena.com/research/projects/) · [개발 환경 안내](DEVELOPMENT.md)
+
+이용 조건과 상업적 사용 범위는 [LICENSE](LICENSE)를 확인해 주세요.
+
+## English overview
 
 PT Diary is a fitness app for members and personal trainers. It combines workout and PT session logs, condition tracking, trainer feedback, and recovery schedules. AI-assisted features cover posture, body composition, meals, and outdoor workouts.
 
